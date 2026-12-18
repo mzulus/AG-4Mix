@@ -1,0 +1,11 @@
+AG 4Mix ESP32 BT – zgodnosc z Arduino-ESP32 2.0.17
+Zmiany: stary driver/i2s.h (ESP-IDF 4.4), kontrola pelnego zapisu I2S,
+bez zmian GPIO (MCLK=3, BCLK=26, LRCK=25, DOUT=22), zachowane -15 dB.
+Uwaga: GPIO3 to UART0 RX; moze kolidowac z komunikacja szeregową.
+Uwaga: wyjscie DAC PCM5102 moze nie wymagac MCLK, ale nie zmieniamy pinow.
+Uwaga: stala czestotliwosc 44100 Hz; dla innych czestotliwosci zrodla
+konieczna dalsza obsluga zmiany zegara lub resampling.
+Testy lokalne: kontrola statyczna kodu i zgodnosci API; brak zainstalowanego
+Arduino-ESP32 2.0.17 i biblioteki A2DP, wiec brak kompilacji i testu hardware.
+Test uzytkownika: Arduino IDE, ESP32 Dev Module, esp32 Espressif 2.0.17.
+Przy bledzie prosze przeslac pelny log kompilatora.

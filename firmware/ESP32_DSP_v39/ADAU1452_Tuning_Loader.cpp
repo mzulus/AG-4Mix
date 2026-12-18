@@ -1,0 +1,29 @@
+#include "ADAU1452_Tuning_Loader.h"
+#include "SigmaStudioFW.h"
+
+// Eksporty SigmaStudio dla Mixer i Tuning mają tę samą nazwę funkcji:
+// default_download_IC_1().
+// Dlatego w tym osobnym pliku przed include zmieniamy nazwę tylko dla programu Tuning.
+#define default_download_IC_1 default_download_TUNING_IC_1
+#include "ADAU1452_Tuning_IC_1.h"
+#undef default_download_IC_1
+
+#include "ADAU1452_Tuning_IC_1_PARAM.h"
+
+const uint16_t PARAM_TUNING_MUTE_L = MOD_DC1_2_DCINPALG145X1VALUE_ADDR;
+const uint16_t PARAM_TUNING_MUTE_R = MOD_DC1_3_DCINPALG145X2VALUE_ADDR;
+const uint16_t PARAM_TUNING_MIC_MUX_VOL0 = MOD_NX1_1_2_ALG0_MONOMUXS300SLEW1VOL00_ADDR;
+const uint16_t PARAM_TUNING_MIC_MUX_SLEW = MOD_NX1_1_2_ALG0_SLEW_MODE_ADDR;
+const uint16_t PARAM_TUNING_GATE_MUX_VOL0 = MOD_NX1_1_4_ALG0_MONOMUXS300SLEW3VOL00_ADDR;
+const uint16_t PARAM_TUNING_GATE_MUX_SLEW = MOD_NX1_1_4_ALG0_SLEW_MODE_ADDR;
+const uint16_t RB_TUNING_MIC_OUTSIDE_ADDR = MOD_READBACK4_READBACKALGNEWSIGMA30020VALUE_ADDR;
+const uint16_t RB_TUNING_MIC_INSIDE_ADDR = MOD_READBACK4_2_READBACKALGNEWSIGMA30021VALUE_ADDR;
+const uint16_t PARAM_TUNING_START_MUX_VOL0 = MOD_NX1_1_3_ALG0_MONOMUXS300SLEW2VOL00_ADDR;
+const uint16_t PARAM_TUNING_START_MUX_SLEW = MOD_NX1_1_3_ALG0_SLEW_MODE_ADDR;
+
+// Zapisy blokowe muxow wymagaja kolejnych adresow slow 32-bitowych.
+static_assert(MOD_NX1_1_2_ALG0_MONOMUXS300SLEW1VOL01_ADDR == MOD_NX1_1_2_ALG0_MONOMUXS300SLEW1VOL00_ADDR + 1, "MIC mux layout");
+static_assert(MOD_NX1_1_4_ALG0_MONOMUXS300SLEW3VOL01_ADDR == MOD_NX1_1_4_ALG0_MONOMUXS300SLEW3VOL00_ADDR + 1, "Gate mux layout");
+static_assert(MOD_NX1_1_3_ALG0_MONOMUXS300SLEW2VOL01_ADDR == MOD_NX1_1_3_ALG0_MONOMUXS300SLEW2VOL00_ADDR + 1, "Start mux layout");
+
+static_assert(MOD_NX1_1_3_ALG0_MONOMUXS300SLEW2VOL02_ADDR == MOD_NX1_1_3_ALG0_MONOMUXS300SLEW2VOL00_ADDR + 2, "Start mux third input layout");

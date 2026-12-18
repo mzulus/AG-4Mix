@@ -1,0 +1,29 @@
+﻿ID;Subsystem;From module;From pin/signal;To module;To pin/signal;Evidence;Notes
+A1;Power;PSU 12 V DC;+12 V;DC/DC A;IN+;User confirmed;Three independent 12->5 V converters
+A2;Power;PSU 12 V DC;+12 V;DC/DC B;IN+;User confirmed;No fuses reported in build
+A3;Power;PSU 12 V DC;+12 V;DC/DC C;IN+;User confirmed;No Raspberry Pi
+A4;Power;DC/DC A;5 V output;DSP/CS42448 section;5 V rated input;User confirmed, terminal unverified;Do not connect to 3V3
+A5;Power;DC/DC B;5 V output;ESP32 #1/#2 + DAC;5 V rated inputs;User confirmed, terminal unverified;Boards may have onboard 3.3 V regulation
+A6;Power;DC/DC C;5 V output;DUE/shield/TFT;5 V rated input;User confirmed, terminal unverified;Verify exact power terminal
+A7;Power;Module return;GND;Main PSU;single STAR GND point;User confirmed;Signal-cable grounds can form additional paths
+S01;UART;Arduino DUE;D16 / TX2;ESP32 #1;GPIO16 / RX2;Code DUE+ESP32;115200 baud, 3.3 V logic
+S02;UART;ESP32 #1;GPIO17 / TX2;Arduino DUE;D17 / RX2;Code DUE+ESP32;115200 baud, 3.3 V logic
+S03;I2C;ESP32 #1;GPIO21 / SDA;ADAU1452 module;SDA;Code ESP32;100 kHz, 7-bit address 0x3B
+S04;I2C;ESP32 #1;GPIO22 / SCL;ADAU1452 module;SCL;Code ESP32;I2C level and pull-ups verify on board
+S05;MUTE;ESP32 #1;GPIO26;BS170;Gate through 1 kOhm;Code ESP32;"Gate pulled up 56 kOhm to 3.3 V; source GND; drain amplifier RESET"
+S06;Joystick;Joystick;VRx;Arduino DUE;A8;Code DUE;Joystick axes
+S07;Joystick;Joystick;VRy;Arduino DUE;A9;Code DUE;Joystick axes
+S08;Joystick;Joystick;SW;Arduino DUE;D34;Code DUE;INPUT_PULLUP
+S09;Touch;Arduino DUE;D20/SDA;GT9271;SDA;Code DUE;Address 0x5D
+S10;Touch;Arduino DUE;D21/SCL;GT9271;SCL;Code DUE;Address 0x5D
+S11;Touch;Arduino DUE;D6;GT9271;RST;Code DUE;Touch reset
+S12;Touch;Arduino DUE;D7;GT9271;INT;Code DUE;Touch interrupt
+S13;SD;Arduino DUE;D5;TFT shield microSD;CS;Code DUE;SPI via DUE SPI connector/shield
+B01;I2S;ESP32 #2;GPIO3 / MCLK;DAC (reported PCM5102);SCLK / MCLK;Code BT;"GPIO3 is also RX0; no pin change requested"
+B02;I2S;ESP32 #2;GPIO26 / BCLK;DAC (reported PCM5102);BCLK;Code BT;44.1 kHz, stereo 16-bit
+B03;I2S;ESP32 #2;GPIO25 / LRCK;DAC (reported PCM5102);LRCK;Code BT;44.1 kHz, stereo 16-bit
+B04;I2S;ESP32 #2;GPIO22 / DOUT;DAC (reported PCM5102);DIN;Code BT;44.1 kHz, stereo 16-bit
+B05;Audio;DAC;analog L/R;CS42448;analog input L/R;"User confirmed; terminal unverified";Shielded cable
+B06;Audio;CS42448;digital TDM/I2S;ADAU1452;digital input;System description, pinout unverified;Codec-DSP exact TDM pin mapping remains undocumented
+U01;UART legacy;Arduino DUE;Serial1 @ 57600;Unknown;Unknown;"Code only; hardware unverified";Not the established DUE-ESP32 #1 link
+U02;TFT;BuyDisplay shield;parallel TFT bus;Arduino DUE;shield connectors;"Module physically present; pinout unverified";Dependent on vendor LCD.h

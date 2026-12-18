@@ -1,0 +1,18 @@
+# Avoid uploading build products, local configuration and private SD contents
+*.bin
+*.elf
+*.map
+*.log
+build/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# SigmaStudio generated headers excluded from public release
+firmware/ESP32_DSP_v39/ADAU1452_*_IC_1.h
+firmware/ESP32_DSP_v39/ADAU1452_*_IC_1_PARAM.h
+firmware/ESP32_DSP_v39/ADAU1452_*_IC_1_REG.h
+# End-user SD root datasets and calibrations
+sdcard/*.TXT
+sdcard/*.BAK
+sdcard/*.LOG

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040">
+<defs><style>text{font-family:DejaVu Sans,Arial,sans-serif;fill:#17304e}.title{font-weight:bold;font-size:42px}.sub{font-size:22px;fill:#4b6178}.head{font-size:28px;font-weight:bold}.small{font-size:21px}.note{font-size:18px;fill:#485c74}.wire{stroke:#3e78b0;stroke-width:6;fill:none}.audio{stroke:#1d8a76;stroke-width:6;fill:none}.box{fill:#fff;stroke:#9cb3c7;stroke-width:3}.panel{fill:#eaf5ff;stroke:#2675af;stroke-width:4}.dsp{fill:#e9f9ee;stroke:#268457;stroke-width:4}</style><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3e78b0"/></marker><marker id="arrAudio" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d8a76"/></marker></defs>
+<rect width="1800" height="1040" fill="#f8fbff"/>
+<text x="80" y="82" class="title">AG 4Mix — POŁĄCZENIA STEROWANIA I AUDIO</text><text x="80" y="128" class="sub">Wersja funkcjonalna, z wybranymi pinami wynikającymi z programu — bez domyślania złącz.</text>
+<text x="80" y="192" class="head">STEROWANIE</text>
+<rect x="80" y="225" width="400" height="208" rx="25" class="panel"/><text x="109" y="277" class="head">ARDUINO DUE</text><text x="109" y="319" class="small">Shield + TFT 9” + joystick</text><text x="109" y="365" class="small">TX2 = D16, RX2 = D17</text><text x="109" y="400" class="small">UART 115200 / 3,3 V</text>
+<rect x="690" y="225" width="410" height="208" rx="25" class="panel"/><text x="719" y="277" class="head">ESP32 #1 — DSP</text><text x="719" y="322" class="small">GPIO16 RX2 / GPIO17 TX2</text><text x="719" y="360" class="small">GPIO21 SDA / GPIO22 SCL</text><text x="719" y="397" class="small">GPIO26 → BS170 / MUTE</text>
+<rect x="1320" y="225" width="395" height="208" rx="25" class="dsp"/><text x="1345" y="279" class="head">ADAU1452 DSP</text><text x="1345" y="326" class="small">Mixer / EQ / AutoEQ</text><text x="1345" y="365" class="small">I²C 0x3B / 100 kHz</text>
+<path d="M480 312 H690" class="wire" marker-end="url(#arrow)"/><text x="512" y="291" class="small">UART2</text>
+<path d="M1100 312 H1320" class="wire" marker-end="url(#arrow)"/><text x="1160" y="290" class="small">I²C</text>
+<text x="80" y="527" class="head">AUDIO BLUETOOTH</text>
+<rect x="80" y="559" width="285" height="202" rx="25" class="box"/><text x="104" y="609" class="head">TELEFON</text><text x="104" y="655" class="small">Odtwarzacz BT</text><text x="104" y="694" class="small">A2DP</text>
+<rect x="435" y="559" width="335" height="202" rx="25" class="panel"/><text x="460" y="609" class="head">ESP32 #2 — BT</text><text x="460" y="650" class="small">GPIO3 / 26 / 25 / 22</text><text x="460" y="690" class="small">I²S 44,1 kHz</text>
+<rect x="839" y="559" width="268" height="202" rx="25" class="box"/><text x="866" y="609" class="head">DAC PCM5102</text><text x="866" y="653" class="small">I²S → analog</text><text x="866" y="691" class="small">L / R</text>
+<rect x="1202" y="559" width="290" height="202" rx="25" class="dsp"/><text x="1229" y="609" class="head">CS42448</text><text x="1229" y="654" class="small">Analog IN L/R</text><text x="1229" y="692" class="small">ADC → DSP</text>
+<path d="M365 659 H435" class="audio" marker-end="url(#arrAudio)"/><path d="M770 659 H839" class="audio" marker-end="url(#arrAudio)"/><path d="M1107 659 H1202" class="audio" marker-end="url(#arrAudio)"/>
+<text x="774" y="635" class="note">I²S</text><text x="1110" y="637" class="note">L/R</text>
+<path d="M1492 659 H1606 V431" class="audio" marker-end="url(#arrAudio)"/>
+<text x="80" y="843" class="head">UWAGI O PEWNOŚCI DANYCH</text>
+<text x="80" y="887" class="small">Piny UART / I²C / I²S / joysticka / dotyku pochodzą z dostarczonych kodów źródłowych.</text>
+<text x="80" y="924" class="small">Połączenie DAC → CS42448 kablem ekranowanym jest potwierdzone opisem autora.</text>
+<text x="80" y="961" class="small">Szczegółowe połączenia cyfrowe CS42448 ↔ ADAU1452 i shielda TFT wymagają schematu modułu.</text>
+</svg>
