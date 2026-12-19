@@ -38,7 +38,11 @@ The GUI is not a mock-up: commands are sent to the ESP32 that controls the ADAU1
 
 **AutoTuning** describes the operator-guided measurement and tuning workflow; **AutoEQ** is the algorithm's name in the ESP32 firmware. Both refer to the same feature. Instead of relying entirely on manual frequency adjustments, the system can run a measurement-and-correction procedure implemented in ESP32 #1 firmware and a dedicated SigmaStudio **TUNING** project.
 
-**[➡ AutoTuning explained: measurement stages, L/R and L+R, BEFORE/AFTER graphs, BEST and SD storage](autotuning.md)**
+**[➡ AutoTuning explained: 100 Hz–10 kHz, L/R and L+R, BEFORE/AFTER, BEST and EQ20 results](autotuning.md)**
+
+**[➡ Input/output interfaces, XLR wiring and detailed controls](inputs_outputs.md)**
+
+**[Demonstration video — reserved showcase](video.md)**
 
 **Six selectable target curves:**
 
@@ -53,7 +57,7 @@ The GUI is not a mock-up: commands are sent to the ESP32 that controls the ADAU1
 
 The implementation contains:
 
-- **18 correction bands** for the AutoEQ algorithm;
+- **16 core correction bands across 100 Hz–10 kHz** with conditional **75 Hz / 13.5 kHz** edge adjustment;
 - separate **L/R** tuning and an **L+R** mode;
 - distinct measurement, calculation and verification stages;
 - progress, status messages and correction-result visualization on the TFT;
