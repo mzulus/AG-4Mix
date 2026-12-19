@@ -6,7 +6,7 @@
 
 AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **ADAU1452 i CS42448**. Łączy mikrofon, odtwarzanie **Bluetooth**, wejście **LINE analogowe/cyfrowe**, korektory barwy, limitery i rozbudowany ekran VU. Jego wyróżnikiem jest **AutoTuning (AutoEQ)**: sterowana z panelu procedura automatycznego pomiaru, obliczania i weryfikacji korekcji do wybranej charakterystyki. Nie trzeba ręcznie dobierać każdego pasma korektora.
 
-![AG 4Mix — warstwowa konstrukcja prototypu](hardware/photos/modules/AG4MIX_DEVICE_SIDE.png)
+![AG 4Mix — działający prototyp, fotografia poprawnie obrócona](hardware/photos/AG4Mix_prototyp_rotated.png)
 
 ## Co potrafi AG 4Mix?
 
