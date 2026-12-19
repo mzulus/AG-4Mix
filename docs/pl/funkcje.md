@@ -34,9 +34,11 @@ Tor Bluetooth został uruchomiony na sprzęcie autora. Kod odbiornika wykorzystu
 
 Nie są to wyłącznie statyczne ekrany: kod GUI komunikuje zmiany do ESP32 sterującego procesorem ADAU1452.
 
-## 3. AutoEQ — najciekawsza część projektu
+## 3. AutoTuning / AutoEQ — automatyczne strojenie w praktyce
 
-Zamiast ręcznie zgadywać, które częstotliwości wymagają korekcji, można uruchomić procedurę pomiarową. Jej logika znajduje się w firmware ESP32 #1 oraz w osobnym projekcie **TUNING** przygotowanym w SigmaStudio.
+**AutoTuning** to cały proces automatycznego strojenia uruchamiany przez operatora z ekranu TFT; **AutoEQ** jest nazwą algorytmu w kodzie ESP32. To ta sama funkcjonalność. Zamiast ręcznie zgadywać, które częstotliwości wymagają korekcji, można uruchomić procedurę pomiarową. Jej logika znajduje się w firmware ESP32 #1 oraz w osobnym projekcie **TUNING** przygotowanym w SigmaStudio.
+
+**[➡ Jak działa AutoTuning: etapy pomiaru, tryby L/R i L+R, wyniki BEFORE/AFTER, BEST i zapis na SD](autotuning.md)**
 
 **Sześć krzywych docelowych:**
 
