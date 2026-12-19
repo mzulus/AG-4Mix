@@ -57,6 +57,8 @@ Na TFT 9″ można obserwować poziomy torów i sumy oraz przełączać ekrany m
 
 ![VU — cyfrowy interfejs oparty na oryginalnej grafice z microSD](../../hardware/photos/construction/10_montaz_AG4Mix.jpg)
 
+![Prawidłowo obrócony widok całego miksera](../../hardware/photos/AG4Mix_prototyp_rotated.png)
+
 ![Mikser na konstrukcji warstwowej — ujęcie boczne](../../hardware/photos/modules/AG4MIX_DEVICE_SIDE.png)
 
 **[AutoTuning — mechanizm i szczegóły pomiaru](autotuning.md)** · **[Schemat połączeń](../../hardware/diagrams/02_SYGNALY_STEROWANIA_I_AUDIO.png)** · **[Zestawienie pinów](../../hardware/wiring/PIN_MAP.md)**
