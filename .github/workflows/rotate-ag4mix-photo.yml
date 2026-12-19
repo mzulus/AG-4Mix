@@ -1,0 +1,37 @@
+name: Rotate the AG 4Mix prototype photograph
+on:
+  push:
+    paths:
+      - ".github/workflows/rotate-ag4mix-photo.yml"
+permissions:
+  contents: write
+jobs:
+  rotate_photo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rotate source photograph exactly 180 degrees
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src=Path("hardware/photos/AG4Mix_prototyp.png")
+          out=Path("hardware/photos/AG4Mix_prototyp_rotated.png")
+          with Image.open(src) as im:
+              im.rotate(180, expand=True).save(out, optimize=True)
+          print("Generated", out, out.stat().st_size)
+          PY
+      - name: Commit only the corrected photograph
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hardware/photos/AG4Mix_prototyp_rotated.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add upright 180-degree-rotated AG 4Mix prototype photo"
+          git push
