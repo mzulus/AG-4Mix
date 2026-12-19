@@ -24,7 +24,7 @@ W każdej chwili operator ma do dyspozycji pole **STOP**.
 
 | Element | Funkcja |
 |---|---|
-| **18 pasm korekcyjnych AutoEQ** | Korekcja wybranych fragmentów pasma audio w procesie strojenia. |
+| **16 pasm podstawowych + 2 skrajne** | Normalna optymalizacja **100 Hz – 10 kHz**; warunkowo korygowane są także **75 Hz i 13,5 kHz**. |
 | **6 profili docelowych** | Charakterystyki odpowiadające różnym celom odsłuchowym i zastosowaniom. |
 | **Coarse / Precise** | Dwa warianty kryterium zakończenia i dalszej optymalizacji. |
 | **Kanały L, R oraz L+R** | Strojenie kanałów osobno lub pomiar połączonego sygnału. |
@@ -35,6 +35,38 @@ W każdej chwili operator ma do dyspozycji pole **STOP**.
 ### Co oznacza dokładność?
 
 W kodzie **Coarse** przyjmuje kryteria algorytmiczne AVG ≤ 1,30 dB i MAX ≤ 2,50 dB; **Precise** próbuje dodatkowo zbliżyć się do AVG ≤ 0,80 dB i MAX ≤ 1,50 dB. **Są to progi algorytmu, nie gwarantowane wyniki pomiarowe każdego zestawu czy pomieszczenia.**
+
+## Dokładny zakres częstotliwości
+
+Główna procedura AutoTuning analizuje i koryguje **16 pasm roboczych**:
+
+**100 · 135 · 185 · 250 · 340 · 450 · 630 · 860 Hz · 1,2 · 1,6 · 2,2 · 3 · 4 · 5,5 · 7,4 · 10 kHz.**
+
+W programie istnieją również dwa pasma brzegowe: **75 Hz i 13,5 kHz**. Są zawsze uwzględniane w pomiarze obserwacyjnym, ale **aktywna korekcja tych pasm jest uruchamiana tylko przy mikrofonie zewnętrznym (`MIC_OUTSIDE`) i profilu `FLAT`**. Skrajne pasma mają ostrożniejszy limit: maksymalna zmiana **0,5 dB na iterację** i ograniczenie **±3 dB łącznie**. Pozostałe pasma podlegają ograniczeniu korekcji **±12 dB**.
+
+Dla wyników **Reference, AVG, MAX, BEST i końcowej weryfikacji** uwzględniane jest **16 pasm od 100 Hz do 10 kHz**, nawet jeśli pasma skrajne są aktywnie korygowane.
+
+## Jak algorytm zapobiega błędom i pogarszaniu brzmienia?
+
+1. **Pomiar tła i dobór bezpiecznego poziomu szumu:** początek od cichszego testu o 6 dB; poziom testowy dobierany z uwzględnieniem tła, z limitami nominalnie od −30 do −20 dB względem przyjętej skali pomiarowej. Generator ma też ograniczenie własnego wzmocnienia.
+2. **Wiarygodność pomiaru:** każde pasmo przechodzi kontrolę poziomu i stosunku sygnału do szumu. W kodzie minimalny SNR wynosi **10 dB**; przy zbyt małej liczbie poprawnych próbek pomiar zostaje powtórzony.
+3. **Odrzucanie odchyleń:** próbki są zbierane wielokrotnie, porządkowane i przycinane z obu krańców zbioru. Ogranicza to wpływ przypadkowych skoków odczytu.
+4. **Normalizacja widma:** współczynniki **WNORM / ENBW** korygują różnice szerokości pasm pomiarowych dla białego szumu, zamiast uznawać je za rzeczywistą nierównomierność systemu.
+5. **Korekcja etapowa:** zamiast od razu zastosować całą obliczoną poprawkę, kod ogranicza pojedyncze zmiany filtrów. Podczas aktualizacji współczynników stosowana jest bezpieczna sekwencja wyciszenia i ponownego otwarcia toru, ograniczająca trzaski.
+6. **BEST i rollback:** po kolejnych pomiarach zapamiętywany jest najlepszy wynik. Po **dwóch wyraźnych pogorszeniach** algorytm może wrócić do najlepszego zestawu filtrów i ponowić próbę z mniejszym krokiem. Drobne odchylenia mieszczące się w tolerancji nie są traktowane jak realne pogorszenie.
+7. **Fine tuning:** tryb **Precise** po uzyskaniu podstawowej jakości może zająć się **1–3 najgorszymi pasmami**, bez zmieniania tych, które już są blisko celu. Nie traci się przy tym najlepszego zapisanego stanu.
+8. **Limity i STOP:** zaprogramowano maksymalnie **30 iteracji** i limit **180 s aktywnej optymalizacji pojedynczego kanału** (faza doboru poziomu przed strojenie nie jest do niego wliczana). STOP operatora ma pierwszeństwo, a końcowa weryfikacja sprawdza poprawę pomiarowo.
+
+### Wyniki AutoTuning dostępne po powrocie do miksera
+
+**To ważne: po zakończeniu AutoTuning nie tracisz wypracowanej korekcji.** DUE zapisuje dane na microSD. Po powrocie do funkcji miksera otwierasz **EQ20** i wybierasz:
+
+- **M0 L/R** — korekcje zapisane oddzielnie dla lewego i prawego kanału (`AE_L.TXT` i `AE_R.TXT`);
+- **M0 LR** — korekcja z pomiaru L+R, wczytywana dla obu kanałów z `AE_LR.TXT`.
+
+W ten sposób można zobaczyć, zastosować, ręcznie poprawić i zapisać ustawienia AutoTuning jako preset. **W dostarczonym firmware v39 ekran ten nazywa się `EQ20` (20 pasm na kanał); nazwa `EQ27` nie występuje w kodzie.** Informacja o powrocie do korektora jest zgodna z rzeczywistą implementacją przycisków M0.
+
+![Panel EQ20 z wynikami strojenia i presetami](../../hardware/photos/construction/04_montaz_AG4Mix.jpg)
 
 ## Co widzi użytkownik?
 
