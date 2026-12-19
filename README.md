@@ -1,10 +1,10 @@
-# AG 4Mix — cyfrowy mikser audio DSP z AutoEQ
+# AG 4Mix — cyfrowy mikser audio DSP z AutoTuning / AutoEQ
 
 **[🇵🇱 Polski](README.md) | [🇬🇧 English](README.en.md)**
 
 **Miksowanie, korekcja, pomiary i automatyczne strojenie dźwięku — z jednego dotykowego panelu.**
 
-AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **ADAU1452 i CS42448**. Łączy mikrofon, odtwarzanie **Bluetooth**, wejście **LINE analogowe/cyfrowe**, korektory barwy, limitery i rozbudowany ekran VU. Jego wyróżnikiem jest **AutoEQ**: procedura pomiarowa, która dobiera korekcję do wybranej krzywej docelowej.
+AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **ADAU1452 i CS42448**. Łączy mikrofon, odtwarzanie **Bluetooth**, wejście **LINE analogowe/cyfrowe**, korektory barwy, limitery i rozbudowany ekran VU. Jego wyróżnikiem jest **AutoTuning (AutoEQ)**: sterowana z panelu procedura automatycznego pomiaru, obliczania i weryfikacji korekcji do wybranej charakterystyki. Nie trzeba ręcznie dobierać każdego pasma korektora.
 
 ![AG 4Mix — działający prototyp](hardware/photos/AG4Mix_prototyp.png)
 
@@ -14,7 +14,7 @@ AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **A
 |---|---|
 | 🎚️ **Mikser z ekranem TFT 9″** | Poziomy MIC, Bluetooth i LINE oraz główne funkcje audio obsługiwane dotykowo lub joystickiem. |
 | 🎵 **EQ20 + korektory kanałowe** | 20 pasm korekcji sumy, osobne EQ dla mikrofonu, BT i LINE, wykresy charakterystyk. |
-| 🎯 **AutoEQ z 6 profilami** | Flat, House, Harman, Speech, Live PA i Live PA Deep — procedura pomiarowa z weryfikacją i pamięcią najlepszego wyniku. |
+| 🎯 **AutoTuning / AutoEQ** | Automatyczne strojenie na podstawie pomiaru: 18 pasm, sześć krzywych (Flat, House, Harman, Speech, Live PA i Live PA Deep), kontrola L/R lub L+R, weryfikacja oraz pamięć najlepszego wyniku. |
 | 🛡️ **Limitery MIC / BT / LINE / SUMA** | Osobne ustawienia dynamiki i wizualizacja charakterystyk. |
 | 📊 **VU, testy i generatory** | Monitoring poziomu, sinus, sweep oraz narzędzia do prób akustycznych. |
 | 🔊 **AUX, SUB i MIC Doubler** | Dodatkowe funkcje kształtowania oraz kierowania dźwięku. |
@@ -22,7 +22,9 @@ AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **A
 
 **[➡ Zobacz pełną prezentację funkcji AG 4Mix — z ekranami i wyjaśnieniami](docs/pl/funkcje.md)**
 
-### AutoEQ: od pomiaru do korekcji
+**[🎯 AutoTuning krok po kroku — jak AG 4Mix sam mierzy i dobiera EQ](docs/pl/autotuning.md)****
+
+### AutoTuning — zmierz, skoryguj, sprawdź
 
 Podłączasz tor pomiarowy, wybierasz krzywą docelową i uruchamiasz strojenie. Algorytm pracuje na **18 pasmach korekcji**, obsługuje L/R oraz L+R, a na wyświetlaczu prezentuje etapy pomiaru i wynik. Tryby **Coarse** i **Precise** pozwalają wybrać dokładność procedury. Mechanizm **BEST** chroni wypracowane nastawy przed utratą podczas kolejnych prób.
 
@@ -57,6 +59,8 @@ Konstruktor AG 4Mix opracował koncepcję, wykonał urządzenie i przeprowadzał
 
 
 ## Dokumentacja i źródła
+
+- [AutoTuning / AutoEQ — automatyczne strojenie z pomiarem](docs/pl/autotuning.md)
 
 - [Start — dla początkujących](docs/pl/start.md)
 - [Architektura i ścieżka sygnału](docs/pl/architektura.md)
