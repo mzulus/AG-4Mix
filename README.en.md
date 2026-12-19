@@ -6,7 +6,7 @@
 
 AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer prototype. It combines microphone input, **Bluetooth** playback, **analog/digital LINE** input, equalization, dynamic processing and an expressive VU interface. Its standout experimental feature is **AutoTuning (AutoEQ)**: a guided process that measures the response, calculates corrections and verifies EQ against a selected target, reducing the need to manually adjust each band.
 
-![AG 4Mix — layered hardware prototype](hardware/photos/modules/AG4MIX_DEVICE_SIDE.png)
+![AG 4Mix — upright photograph of the working prototype](hardware/photos/AG4Mix_prototyp_rotated.png)
 
 ## Explore its capabilities
 
