@@ -1,4 +1,6 @@
-# AG 4Mix — cyfrowy mikser audio DSP z AutoTuning / AutoEQ
+# AG 4Mix — Digital Audio Mixer with AutoTuning
+
+**Cyfrowy mikser audio DSP z automatycznym strojeniem akustycznym (AutoEQ).**
 
 **[🇵🇱 Polski](README.md) | [🇬🇧 English](README.en.md)**
 
