@@ -38,7 +38,11 @@ Nie są to wyłącznie statyczne ekrany: kod GUI komunikuje zmiany do ESP32 ster
 
 **AutoTuning** to cały proces automatycznego strojenia uruchamiany przez operatora z ekranu TFT; **AutoEQ** jest nazwą algorytmu w kodzie ESP32. To ta sama funkcjonalność. Zamiast ręcznie zgadywać, które częstotliwości wymagają korekcji, można uruchomić procedurę pomiarową. Jej logika znajduje się w firmware ESP32 #1 oraz w osobnym projekcie **TUNING** przygotowanym w SigmaStudio.
 
-**[➡ Jak działa AutoTuning: etapy pomiaru, tryby L/R i L+R, wyniki BEFORE/AFTER, BEST i zapis na SD](autotuning.md)**
+**[➡ Jak działa AutoTuning: etapy pomiaru, 100 Hz–10 kHz, L/R i L+R, BEST oraz wczytanie wyniku do EQ20](autotuning.md)**
+
+**[➡ Jakie są wejścia, wyjścia XLR i ich szczegółowe regulacje?](wejscia_wyjscia.md)**
+
+**[Film z działania urządzenia — zaplanowane miejsce](wideo.md)**
 
 **Sześć krzywych docelowych:**
 
@@ -53,7 +57,7 @@ Nie są to wyłącznie statyczne ekrany: kod GUI komunikuje zmiany do ESP32 ster
 
 W kodzie znajdują się m.in.:
 
-- **18 pasm korekcyjnych** w procesie AutoEQ;
+- **16 pasm roboczych od 100 Hz do 10 kHz** oraz skrajne **75 Hz i 13,5 kHz** korygowane w określonym trybie;
 - tryb strojenia **lewego i prawego kanału** oraz wariant **L+R**;
 - osobne etapy pomiaru, obliczeń i weryfikacji;
 - prezentacja stanu, postępu oraz wyników korekcji na TFT;
