@@ -1,10 +1,10 @@
-# AG 4Mix — a DIY DSP audio mixer with AutoEQ
+# AG 4Mix — a DIY DSP audio mixer with AutoTuning / AutoEQ
 
 **[🇬🇧 English](README.en.md) | [🇵🇱 Polski](README.md)**
 
 **Mix, shape, measure and tune audio — all from one touchscreen.**
 
-AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer prototype. It combines microphone input, **Bluetooth** playback, **analog/digital LINE** input, equalization, dynamic processing and an expressive VU interface. Its standout experimental feature is **AutoEQ**: a measurement-driven routine that adjusts equalization toward a selected target curve.
+AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer prototype. It combines microphone input, **Bluetooth** playback, **analog/digital LINE** input, equalization, dynamic processing and an expressive VU interface. Its standout experimental feature is **AutoTuning (AutoEQ)**: a guided process that measures the response, calculates corrections and verifies EQ against a selected target, reducing the need to manually adjust each band.
 
 ![AG 4Mix — working prototype](hardware/photos/AG4Mix_prototyp.png)
 
@@ -14,7 +14,7 @@ AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer
 |---|---|
 | 🎚️ **9-inch touchscreen mixer** | Touch and joystick control over sources and audio settings. |
 | 🎵 **EQ20 and channel EQ** | 20-band SUM equalization, separate MIC / BT / LINE EQ and response plots. |
-| 🎯 **Six-curve AutoEQ** | Flat, House, Harman, Speech, Live PA, Live PA Deep — measurement, verification and best-result safeguards. |
+| 🎯 **AutoTuning / AutoEQ** | Guided measurement-driven tuning using 18 bands, six target curves, L/R or L+R operation, verification, and best-result protection. |
 | 🛡️ **MIC / BT / LINE / SUM limiters** | Individual dynamic-processing controls and curve visualization. |
 | 📊 **VU meters and test generators** | Channel monitoring, sine waves, frequency sweeps and acoustic experiments. |
 | 🔊 **AUX, SUB and MIC Doubler** | Further DSP shaping and routing capabilities. |
@@ -22,7 +22,9 @@ AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer
 
 **[➡ Discover all AG 4Mix features — illustrated and explained](docs/en/features.md)**
 
-### AutoEQ: measure, calculate, correct
+**[🎯 See AutoTuning in detail — how AG 4Mix measures and adjusts EQ](docs/en/autotuning.md)**
+
+### AutoTuning — measure, correct, verify
 
 The user configures a measurement path, selects a target curve and runs tuning. The implementation uses **18 correction bands**, supports independent L/R and combined L+R operation, and presents progress on the TFT. **Coarse** and **Precise** modes control the algorithm’s tuning process; a **BEST** mechanism keeps track of the best settings found.
 
@@ -57,6 +59,8 @@ The human designer developed the concept, built the hardware and performed tests
 
 
 ## Read more
+
+- [AutoTuning / AutoEQ — measurement-driven tuning](docs/en/autotuning.md)
 
 - [Quick start](docs/en/start.md)
 - [Architecture and signal paths](docs/en/architecture.md)
