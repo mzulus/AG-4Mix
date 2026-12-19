@@ -6,7 +6,7 @@
 
 AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer prototype. It combines microphone input, **Bluetooth** playback, **analog/digital LINE** input, equalization, dynamic processing and an expressive VU interface. Its standout experimental feature is **AutoTuning (AutoEQ)**: a guided process that measures the response, calculates corrections and verifies EQ against a selected target, reducing the need to manually adjust each band.
 
-![AG 4Mix — working prototype](hardware/photos/AG4Mix_prototyp.png)
+![AG 4Mix — layered hardware prototype](hardware/photos/modules/AG4MIX_DEVICE_SIDE.png)
 
 ## Explore its capabilities
 
@@ -14,7 +14,7 @@ AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer
 |---|---|
 | 🎚️ **9-inch touchscreen mixer** | Touch and joystick control over sources and audio settings. |
 | 🎵 **EQ20 and channel EQ** | 20-band SUM equalization, separate MIC / BT / LINE EQ and response plots. |
-| 🎯 **AutoTuning / AutoEQ** | Guided measurement-driven tuning using 18 bands, six target curves, L/R or L+R operation, verification, and best-result protection. |
+| 🎯 **AutoTuning / AutoEQ** | Guided tuning of **16 core bands from 100 Hz to 10 kHz**, plus optional 75 Hz / 13.5 kHz edges; six curves, L/R or L+R, and BEST verification. |
 | 🛡️ **MIC / BT / LINE / SUM limiters** | Individual dynamic-processing controls and curve visualization. |
 | 📊 **VU meters and test generators** | Channel monitoring, sine waves, frequency sweeps and acoustic experiments. |
 | 🔊 **AUX, SUB and MIC Doubler** | Further DSP shaping and routing capabilities. |
@@ -26,7 +26,7 @@ AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer
 
 ### AutoTuning — measure, correct, verify
 
-The user configures a measurement path, selects a target curve and runs tuning. The implementation uses **18 correction bands**, supports independent L/R and combined L+R operation, and presents progress on the TFT. **Coarse** and **Precise** modes control the algorithm’s tuning process; a **BEST** mechanism keeps track of the best settings found.
+The user configures a measurement path, selects a target curve and runs tuning. The implementation uses **16 core correction bands (100 Hz–10 kHz)**, optionally adds 75 Hz and 13.5 kHz for FLAT with an external mic, and supports independent L/R and combined L+R operation, and presents progress on the TFT. **Coarse** and **Precise** modes control the algorithm’s tuning process; a **BEST** mechanism keeps track of the best settings found.
 
 AutoEQ **uses test signals**; it is not an inaudible, always-on adaptive correction system during live music. Targets configured in firmware are algorithmic goals, not universal accuracy guarantees.
 
@@ -38,7 +38,7 @@ AutoEQ **uses test signals**; it is not an inaudible, always-on adaptive correct
 
 ![“Seting” signal-generator screen](docs/assets/gui/setting_screen.png)
 
-**[Detailed feature tour](docs/en/features.md)** · **[Build photos](hardware/photos/construction/)** · **[Architecture](docs/en/architecture.md)** · **[Polska wersja](README.md)**
+**[Detailed features](docs/en/features.md)** · **[Inputs, XLR outputs and controls](docs/en/inputs_outputs.md)** · **[AutoTuning explained](docs/en/autotuning.md)** · **[Video showcase — reserved](docs/en/video.md)**
 
 ## Who built AG 4Mix?
 
@@ -59,6 +59,9 @@ The human designer developed the concept, built the hardware and performed tests
 
 
 ## Read more
+
+- [Inputs and outputs, XLR connections and channel controls](docs/en/inputs_outputs.md)
+- [Demonstration video — reserved space for the recording](docs/en/video.md)
 
 - [AutoTuning / AutoEQ — measurement-driven tuning](docs/en/autotuning.md)
 
