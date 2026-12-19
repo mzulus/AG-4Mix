@@ -34,9 +34,11 @@ The author's on-device Bluetooth playback test succeeded. The receiver uses **Bl
 
 The GUI is not a mock-up: commands are sent to the ESP32 that controls the ADAU1452 DSP.
 
-## 3. AutoEQ — the core experiment
+## 3. AutoTuning / AutoEQ — automatic tuning in practice
 
-Instead of relying entirely on manual frequency adjustments, the system can run a measurement-and-correction procedure implemented in ESP32 #1 firmware and a dedicated SigmaStudio **TUNING** project.
+**AutoTuning** describes the operator-guided measurement and tuning workflow; **AutoEQ** is the algorithm's name in the ESP32 firmware. Both refer to the same feature. Instead of relying entirely on manual frequency adjustments, the system can run a measurement-and-correction procedure implemented in ESP32 #1 firmware and a dedicated SigmaStudio **TUNING** project.
+
+**[➡ AutoTuning explained: measurement stages, L/R and L+R, BEFORE/AFTER graphs, BEST and SD storage](autotuning.md)**
 
 **Six selectable target curves:**
 
