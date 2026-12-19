@@ -1,4 +1,6 @@
-# AG 4Mix — a DIY DSP audio mixer with AutoTuning / AutoEQ
+# AG 4Mix — Digital Audio Mixer with AutoTuning
+
+**DIY DSP audio mixer with automatic acoustic tuning (AutoEQ).**
 
 **[🇬🇧 English](README.en.md) | [🇵🇱 Polski](README.md)**
 
