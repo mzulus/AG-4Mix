@@ -1,15 +1,51 @@
-# AG 4Mix — mikser audio DSP / DSP Audio Mixer
+# AG 4Mix — cyfrowy mikser audio DSP z AutoEQ
 
 **[🇵🇱 Polski](README.md) | [🇬🇧 English](README.en.md)**
 
-![Zmontowany prototyp AG 4Mix](hardware/photos/AG4Mix_prototyp.png)
+**Miksowanie, korekcja, pomiary i automatyczne strojenie dźwięku — z jednego dotykowego panelu.**
 
-AG 4Mix to autorski, modułowy mikser audio oparty na **ADAU1452** i **CS42448**. Łączy sterowanie z **Arduino DUE**, dotykowym ekranem **TFT 9 cali**, mikrofonem, Bluetooth, wejściem liniowym analogowym/cyfrowym i funkcjami DSP: korekcją, limiterami, VU, generatorami testowymi oraz **AutoEQ**.
+AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **ADAU1452 i CS42448**. Łączy mikrofon, odtwarzanie **Bluetooth**, wejście **LINE analogowe/cyfrowe**, korektory barwy, limitery i rozbudowany ekran VU. Jego wyróżnikiem jest **AutoEQ**: procedura pomiarowa, która dobiera korekcję do wybranej krzywej docelowej.
 
-Projekt powstał w wyniku współpracy **autora konstrukcji** z **ChatGPT (OpenAI)**. Autor opracował koncepcję, wykonał i testował urządzenie; ChatGPT pomagał w analizie, tworzeniu i poprawianiu fragmentów kodu, w dokumentacji, diagnostyce i rysunkach. Szczegóły w [Podziale pracy i podziękowaniach](CREDITS.md). Wskazanie ChatGPT nie oznacza oficjalnego udziału ani rekomendacji firmy OpenAI.
+![AG 4Mix — działający prototyp](hardware/photos/AG4Mix_prototyp.png)
 
-> **Status 18.12.2026:** dokumentacja prototypu. Źródła ESP32 Bluetooth 2.04 kompilują się w środowisku użytkownika i przeszły próbę odtwarzania. Nie jest to kompletna instrukcja budowy pin-do-pinu. Pięć oryginalnych plików BMP VU z karty SD jest dołączonych i zweryfikowanych. Projekty SigmaStudio `.dspproj` są dołączone, natomiast sześć wygenerowanych eksportów `.h` pozostaje poza wydaniem publicznym. [Szczegóły](docs/pl/ograniczenia.md).
+## Co potrafi AG 4Mix?
 
+| Funkcja | Dlaczego jest ciekawa? |
+|---|---|
+| 🎚️ **Mikser z ekranem TFT 9″** | Poziomy MIC, Bluetooth i LINE oraz główne funkcje audio obsługiwane dotykowo lub joystickiem. |
+| 🎵 **EQ20 + korektory kanałowe** | 20 pasm korekcji sumy, osobne EQ dla mikrofonu, BT i LINE, wykresy charakterystyk. |
+| 🎯 **AutoEQ z 6 profilami** | Flat, House, Harman, Speech, Live PA i Live PA Deep — procedura pomiarowa z weryfikacją i pamięcią najlepszego wyniku. |
+| 🛡️ **Limitery MIC / BT / LINE / SUMA** | Osobne ustawienia dynamiki i wizualizacja charakterystyk. |
+| 📊 **VU, testy i generatory** | Monitoring poziomu, sinus, sweep oraz narzędzia do prób akustycznych. |
+| 🔊 **AUX, SUB i MIC Doubler** | Dodatkowe funkcje kształtowania oraz kierowania dźwięku. |
+| 🔧 **Dokumentacja i kod** | Firmware dla DUE i dwóch ESP32, schematy, fotografie, dwa projekty SigmaStudio i grafiki z microSD. |
+
+**[➡ Zobacz pełną prezentację funkcji AG 4Mix — z ekranami i wyjaśnieniami](docs/pl/funkcje.md)**
+
+### AutoEQ: od pomiaru do korekcji
+
+Podłączasz tor pomiarowy, wybierasz krzywą docelową i uruchamiasz strojenie. Algorytm pracuje na **18 pasmach korekcji**, obsługuje L/R oraz L+R, a na wyświetlaczu prezentuje etapy pomiaru i wynik. Tryby **Coarse** i **Precise** pozwalają wybrać dokładność procedury. Mechanizm **BEST** chroni wypracowane nastawy przed utratą podczas kolejnych prób.
+
+To **strojenie z sygnałami testowymi**, a nie niesłyszalny Adaptive EQ działający w tle koncertu. Cele dokładności zapisane w kodzie nie są gwarancją uzyskiwaną w każdym pomieszczeniu.
+
+![Schemat programu AutoEQ w SigmaStudio](docs/assets/sigmastudio/tuning_block_diagram_enhanced.png)
+
+### Zobacz mikser i jego interfejs
+
+![Oryginalna grafika ekranu VU](docs/assets/gui/vu_bg_from_sd_preview.png)
+
+![Ekran „Seting” z generatorami sygnałów](docs/assets/gui/setting_screen.png)
+
+**[Funkcje i możliwości](docs/pl/funkcje.md)** · **[Zdjęcia konstrukcji](hardware/photos/construction/)** · **[Architektura](docs/pl/architektura.md)** · **[English version](README.en.md)**
+
+## Jak powstał projekt?
+
+Konstruktor AG 4Mix opracował koncepcję, wykonał urządzenie i przeprowadzał testy. **ChatGPT (OpenAI)** wspierał projekt w analizie i rozwijaniu oprogramowania, diagnostyce, mapowaniu połączeń oraz przygotowaniu dokumentacji. [Pełny podział pracy](CREDITS.md). Wskazanie ChatGPT nie oznacza oficjalnego patronatu OpenAI.
+
+> **Stan projektu:** działający prototyp rozwijany eksperymentalnie. Odtwarzanie Bluetooth v2.04 zostało potwierdzone na sprzęcie autora. Nie jest to certyfikowane urządzenie komercyjne ani kompletny, niezależnie przetestowany zestaw do samodzielnego montażu.
+
+
+---
 
 ## Ważne przed kompilacją ESP32 #1 — sześć brakujących plików `.h`
 
@@ -19,29 +55,6 @@ Projekt powstał w wyniku współpracy **autora konstrukcji** z **ChatGPT (OpenA
 
 [English step-by-step guide](docs/en/sigmastudio_export_step_by_step.md) · [Lista sześciu wymaganych plików](firmware/ESP32_DSP_v39/READ_ME_FIRST.md)
 
-## Schematy
-
-![Zasilanie AG 4Mix](hardware/diagrams/01_ZASILANIE_OBRAZKOWE.png)
-
-![Tor sterowania i dźwięku](hardware/diagrams/02_SYGNALY_STEROWANIA_I_AUDIO.png)
-
-## Jak działa mikser?
-
-| Blok | Funkcja |
-|---|---|
-| **Arduino DUE + BuyDisplay TFT 9″ + shield + joystick** | Interfejs użytkownika, sterowanie, odczyt VU i obsługa menu |
-| **ESP32-WROOM #1** | Ładowanie programu ADAU1452, komunikacja z DUE, parametry DSP i AutoEQ |
-| **ESP32-WROOM #2** | Bluetooth A2DP, audio I²S → DAC PCM5102 |
-| **PCM5102 + CS42448** | Konwersja Bluetooth I²S → analog L/R → wejścia kodeka audio |
-| **ADAU1452** | Przetwarzanie dźwięku, miksowanie, EQ, limitery, routing i AutoEQ |
-
-**Zasilanie:** jeden zasilacz 12 V DC i **trzy osobne przetwornice 12→5 V**. Wszystkie masy prowadzone do wspólnego punktu GND zasilacza. Nie ma Raspberry Pi i nie stosowano bezpieczników topikowych w przedstawionym prototypie. Każda płytka ma ferryt i kondensatory 47 µF / 100 nF przy zasilaniu. [Opis](docs/pl/zasilanie.md).
-
-### Oryginalny ekran VU z karty SD
-
-![Grafika ekranu VU AG 4Mix](docs/assets/gui/vu_bg_from_sd_preview.png)
-
-Pięć niezmodyfikowanych grafik BMP VU znajdziesz w [`sdcard/GRAFIKA/`](sdcard/GRAFIKA/).
 
 ## Dokumentacja i źródła
 
