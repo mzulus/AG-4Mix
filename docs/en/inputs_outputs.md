@@ -55,6 +55,8 @@ The 9-inch TFT provides source metering, SUM VU, EQ and limiter screens, along w
 
 ![VU screen](../../hardware/photos/construction/10_montaz_AG4Mix.jpg)
 
+![Correctly oriented view of the complete mixer](../../hardware/photos/AG4Mix_prototyp_rotated.png)
+
 ![Layered hardware construction](../../hardware/photos/modules/AG4MIX_DEVICE_SIDE.png)
 
 **[AutoTuning explained](autotuning.md)** · **[Audio architecture](../../hardware/diagrams/02_SYGNALY_STEROWANIA_I_AUDIO.png)** · **[Pin map](../../hardware/wiring/PIN_MAP.md)**
