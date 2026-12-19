@@ -6,7 +6,7 @@
 
 AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **ADAU1452 i CS42448**. Łączy mikrofon, odtwarzanie **Bluetooth**, wejście **LINE analogowe/cyfrowe**, korektory barwy, limitery i rozbudowany ekran VU. Jego wyróżnikiem jest **AutoTuning (AutoEQ)**: sterowana z panelu procedura automatycznego pomiaru, obliczania i weryfikacji korekcji do wybranej charakterystyki. Nie trzeba ręcznie dobierać każdego pasma korektora.
 
-![AG 4Mix — działający prototyp](hardware/photos/AG4Mix_prototyp.png)
+![AG 4Mix — warstwowa konstrukcja prototypu](hardware/photos/modules/AG4MIX_DEVICE_SIDE.png)
 
 ## Co potrafi AG 4Mix?
 
@@ -14,7 +14,7 @@ AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **A
 |---|---|
 | 🎚️ **Mikser z ekranem TFT 9″** | Poziomy MIC, Bluetooth i LINE oraz główne funkcje audio obsługiwane dotykowo lub joystickiem. |
 | 🎵 **EQ20 + korektory kanałowe** | 20 pasm korekcji sumy, osobne EQ dla mikrofonu, BT i LINE, wykresy charakterystyk. |
-| 🎯 **AutoTuning / AutoEQ** | Automatyczne strojenie na podstawie pomiaru: 18 pasm, sześć krzywych (Flat, House, Harman, Speech, Live PA i Live PA Deep), kontrola L/R lub L+R, weryfikacja oraz pamięć najlepszego wyniku. |
+| 🎯 **AutoTuning / AutoEQ** | Automatyczny pomiar i korekcja **16 pasm 100 Hz–10 kHz** z dodatkowymi pasmami 75 Hz i 13,5 kHz w wybranym trybie; sześć krzywych, L/R lub L+R, weryfikacja BEST. |
 | 🛡️ **Limitery MIC / BT / LINE / SUMA** | Osobne ustawienia dynamiki i wizualizacja charakterystyk. |
 | 📊 **VU, testy i generatory** | Monitoring poziomu, sinus, sweep oraz narzędzia do prób akustycznych. |
 | 🔊 **AUX, SUB i MIC Doubler** | Dodatkowe funkcje kształtowania oraz kierowania dźwięku. |
@@ -26,7 +26,7 @@ AG 4Mix to zbudowany i rozwijany od podstaw prototyp miksera audio oparty na **A
 
 ### AutoTuning — zmierz, skoryguj, sprawdź
 
-Podłączasz tor pomiarowy, wybierasz krzywą docelową i uruchamiasz strojenie. Algorytm pracuje na **18 pasmach korekcji**, obsługuje L/R oraz L+R, a na wyświetlaczu prezentuje etapy pomiaru i wynik. Tryby **Coarse** i **Precise** pozwalają wybrać dokładność procedury. Mechanizm **BEST** chroni wypracowane nastawy przed utratą podczas kolejnych prób.
+Podłączasz tor pomiarowy, wybierasz krzywą docelową i uruchamiasz strojenie. Algorytm pracuje na **16 podstawowych pasmach 100 Hz–10 kHz**, a w konfiguracji FLAT z mikrofonem zewnętrznym może korygować także 75 Hz i 13,5 kHz; obsługuje L/R oraz L+R, a na wyświetlaczu prezentuje etapy pomiaru i wynik. Tryby **Coarse** i **Precise** pozwalają wybrać dokładność procedury. Mechanizm **BEST** chroni wypracowane nastawy przed utratą podczas kolejnych prób.
 
 To **strojenie z sygnałami testowymi**, a nie niesłyszalny Adaptive EQ działający w tle koncertu. Cele dokładności zapisane w kodzie nie są gwarancją uzyskiwaną w każdym pomieszczeniu.
 
@@ -38,7 +38,7 @@ To **strojenie z sygnałami testowymi**, a nie niesłyszalny Adaptive EQ działa
 
 ![Ekran „Seting” z generatorami sygnałów](docs/assets/gui/setting_screen.png)
 
-**[Funkcje i możliwości](docs/pl/funkcje.md)** · **[Zdjęcia konstrukcji](hardware/photos/construction/)** · **[Architektura](docs/pl/architektura.md)** · **[English version](README.en.md)**
+**[Funkcje i możliwości](docs/pl/funkcje.md)** · **[Wejścia, wyjścia XLR i regulacje](docs/pl/wejscia_wyjscia.md)** · **[AutoTuning szczegółowo](docs/pl/autotuning.md)** · **[Film prezentacyjny — miejsce na nagranie](docs/pl/wideo.md)**
 
 ## Jak powstał projekt?
 
@@ -59,6 +59,9 @@ Konstruktor AG 4Mix opracował koncepcję, wykonał urządzenie i przeprowadzał
 
 
 ## Dokumentacja i źródła
+
+- [Dokładnie: MIC, Bluetooth, LINE AN/DI, wyjścia XLR MAIN/AUX/SUB oraz nastawy](docs/pl/wejscia_wyjscia.md)
+- [Film demonstracyjny AG 4Mix — miejsce zarezerwowane](docs/pl/wideo.md)
 
 - [AutoTuning / AutoEQ — automatyczne strojenie z pomiarem](docs/pl/autotuning.md)
 
