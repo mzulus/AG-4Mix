@@ -1,15 +1,51 @@
-# AG 4Mix — DSP Audio Mixer
+# AG 4Mix — a DIY DSP audio mixer with AutoEQ
 
-**[🇵🇱 Polski](README.md) | [🇬🇧 English](README.en.md)**
+**[🇬🇧 English](README.en.md) | [🇵🇱 Polski](README.md)**
 
-![AG 4Mix prototype](hardware/photos/AG4Mix_prototyp.png)
+**Mix, shape, measure and tune audio — all from one touchscreen.**
 
-AG 4Mix is an independently developed modular audio mixer based on the **ADAU1452 DSP** and **CS42448 audio codec**. It combines an **Arduino DUE**, a **9-inch BuyDisplay touchscreen**, a joystick, Bluetooth audio, analog/digital line input, and digital audio processing features including EQ, limiters, VU meters, signal generators and **AutoEQ**.
+AG 4Mix is a working, independently developed **ADAU1452 / CS42448** audio-mixer prototype. It combines microphone input, **Bluetooth** playback, **analog/digital LINE** input, equalization, dynamic processing and an expressive VU interface. Its standout experimental feature is **AutoEQ**: a measurement-driven routine that adjusts equalization toward a selected target curve.
 
-The project was developed collaboratively by its **human hardware designer and builder** and **ChatGPT (OpenAI)**. The human project author designed, assembled and tested the hardware. ChatGPT provided assistance with software analysis and changes, troubleshooting, diagrams and documentation. Read the [detailed contributions](CREDITS.en.md). The reference to ChatGPT does not imply official involvement or endorsement by OpenAI.
+![AG 4Mix — working prototype](hardware/photos/AG4Mix_prototyp.png)
 
-> **Status, 18 December 2026:** prototype documentation. ESP32 Bluetooth v2.04 has compiled and passed basic playback tests on the author's hardware. The repository is not a complete pin-by-pin build kit: all five original VU BMP assets from microSD are included and format-verified. The SigmaStudio `.dspproj` source projects are included, while the six generated `.h` export files are intentionally left out of the public package. [Known limitations](docs/en/limitations.md).
+## Explore its capabilities
 
+| Feature | What makes it interesting |
+|---|---|
+| 🎚️ **9-inch touchscreen mixer** | Touch and joystick control over sources and audio settings. |
+| 🎵 **EQ20 and channel EQ** | 20-band SUM equalization, separate MIC / BT / LINE EQ and response plots. |
+| 🎯 **Six-curve AutoEQ** | Flat, House, Harman, Speech, Live PA, Live PA Deep — measurement, verification and best-result safeguards. |
+| 🛡️ **MIC / BT / LINE / SUM limiters** | Individual dynamic-processing controls and curve visualization. |
+| 📊 **VU meters and test generators** | Channel monitoring, sine waves, frequency sweeps and acoustic experiments. |
+| 🔊 **AUX, SUB and MIC Doubler** | Further DSP shaping and routing capabilities. |
+| 🔧 **Source projects** | DUE + dual ESP32 firmware, schematics, photos, SigmaStudio projects and original microSD VU artwork. |
+
+**[➡ Discover all AG 4Mix features — illustrated and explained](docs/en/features.md)**
+
+### AutoEQ: measure, calculate, correct
+
+The user configures a measurement path, selects a target curve and runs tuning. The implementation uses **18 correction bands**, supports independent L/R and combined L+R operation, and presents progress on the TFT. **Coarse** and **Precise** modes control the algorithm’s tuning process; a **BEST** mechanism keeps track of the best settings found.
+
+AutoEQ **uses test signals**; it is not an inaudible, always-on adaptive correction system during live music. Targets configured in firmware are algorithmic goals, not universal accuracy guarantees.
+
+![AutoEQ SigmaStudio tuning diagram](docs/assets/sigmastudio/tuning_block_diagram_enhanced.png)
+
+### See the interface
+
+![Original microSD VU screen artwork](docs/assets/gui/vu_bg_from_sd_preview.png)
+
+![“Seting” signal-generator screen](docs/assets/gui/setting_screen.png)
+
+**[Detailed feature tour](docs/en/features.md)** · **[Build photos](hardware/photos/construction/)** · **[Architecture](docs/en/architecture.md)** · **[Polska wersja](README.md)**
+
+## Who built AG 4Mix?
+
+The human designer developed the concept, built the hardware and performed tests. **ChatGPT (OpenAI)** assisted with software analysis and changes, debugging, wiring documentation and technical writing. [Full contributions and credits](CREDITS.en.md). This is not an officially OpenAI-sponsored project.
+
+> **Project status:** a functioning experimental prototype. ESP32 Bluetooth v2.04 playback has been tested by the builder. This is not a certified commercial product or an independently validated turnkey assembly kit.
+
+
+---
 
 ## Important before compiling ESP32 #1 — six missing `.h` files
 
@@ -19,29 +55,6 @@ The project was developed collaboratively by its **human hardware designer and b
 
 [Polska instrukcja](docs/pl/sigmastudio_export_krok_po_kroku.md) · [Exact six filenames](firmware/ESP32_DSP_v39/READ_ME_FIRST.md)
 
-## Diagrams
-
-![AG 4Mix power system](hardware/diagrams/01_ZASILANIE_OBRAZKOWE.png)
-
-![Control and audio paths](hardware/diagrams/02_SYGNALY_STEROWANIA_I_AUDIO.png)
-
-## Hardware overview
-
-| Module | Role |
-|---|---|
-| **Arduino DUE + BuyDisplay 9″ TFT + shield + joystick** | User interface and control |
-| **ESP32-WROOM #1** | ADAU1452 DSP loader, communication with DUE, AutoEQ and parameter control |
-| **ESP32-WROOM #2** | Bluetooth A2DP sink, I²S audio to PCM5102 DAC |
-| **PCM5102 + CS42448** | Bluetooth I²S-to-analog conversion and codec input |
-| **ADAU1452** | Mixing, routing, equalization, limiting and AutoEQ |
-
-A single **12 V DC supply** feeds **three independent 12→5 V DC/DC converters**. All grounds return to a single PSU ground point (star ground). This revision has no Raspberry Pi or cartridge fuses. Modules have ferrite beads and 47 µF / 100 nF supply capacitors.
-
-### Original SD card VU artwork
-
-![AG 4Mix VU background](docs/assets/gui/vu_bg_from_sd_preview.png)
-
-The five unmodified VU BMP files are in [`sdcard/GRAFIKA/`](sdcard/GRAFIKA/).
 
 ## Read more
 
