@@ -89,6 +89,30 @@ The settings GUI provides control over a **sine generator**, a **frequency sweep
 - **Three cooperating controllers:** Arduino DUE for UI; ESP32 #1 for DSP control and AutoEQ; ESP32 #2 for A2DP audio.
 - **Two SigmaStudio source projects** so readers can study the DSP signal graphs.
 
+## AG 4Mix screens
+
+The images below have been graphically enhanced for readability; details and values are illustrative.
+
+![VU screen – LINE view](../assets/gui/vu_line.webp)
+
+![LINE limiter – view 1](../assets/gui/limiter_1.webp)
+
+![LINE parametric EQ](../assets/gui/eq_line.webp)
+
+![Mixer screen](../assets/gui/mixer.webp)
+
+![Microphone EQ](../assets/gui/eq_mic.webp)
+
+![EQ20](../assets/gui/eq20.webp)
+
+![AutoEQ response](../assets/gui/autoeq_response.webp)
+
+![AutoEQ error](../assets/gui/autoeq_error.webp)
+
+![LINE limiter – view 2](../assets/gui/limiter_2.webp)
+
+![VU screen](../assets/gui/vu_meter.webp)
+
 ## Where to go next
 
 - [Signal-path diagram](../../hardware/diagrams/02_SYGNALY_STEROWANIA_I_AUDIO.png)

@@ -66,7 +66,7 @@ Two **edge bands, 75 Hz and 13.5 kHz**, are also measured. They are **actively a
 
 The resulting EQ can be viewed, adjusted manually and saved to user presets. **The published v39 firmware calls this screen `EQ20` (20 bands per channel); there is no `EQ27` screen in the supplied source.**
 
-![EQ20 screen after tuning](../../hardware/photos/construction/04_montaz_AG4Mix.jpg)
+![EQ20 panel — enhanced illustration](../assets/gui/eq20.webp)
 
 ## Operator feedback
 

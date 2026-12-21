@@ -89,6 +89,30 @@ Z ekranu ustawień można sterować **generatorem sinusoidalnym**, **sweepem cz�
 - **microSD w shieldzie DUE** — oryginalne grafiki interfejsu oraz zapis/odczyt wybranych presetów i wyników AutoEQ;
 - **wymiana danych DUE ↔ ESP32 #1** — aktualizowanie ustawień DSP i stanów widocznych w GUI.
 
+## Ekrany AG 4Mix
+
+Poniższe obrazy zostały poprawione graficznie dla czytelności; szczegóły i wartości mają charakter poglądowy.
+
+![Ekran VU – wariant LINE](../assets/gui/vu_line.webp)
+
+![Limiter LINE – widok 1](../assets/gui/limiter_1.webp)
+
+![Korektor parametryczny LINE](../assets/gui/eq_line.webp)
+
+![Ekran miksera](../assets/gui/mixer.webp)
+
+![Korektor mikrofonu](../assets/gui/eq_mic.webp)
+
+![Korektor EQ20](../assets/gui/eq20.webp)
+
+![AutoEQ – charakterystyka](../assets/gui/autoeq_response.webp)
+
+![AutoEQ – błąd](../assets/gui/autoeq_error.webp)
+
+![Limiter LINE – widok 2](../assets/gui/limiter_2.webp)
+
+![Ekran VU](../assets/gui/vu_meter.webp)
+
 ## 7. Dlaczego warto zajrzeć do źródeł?
 
 AG 4Mix jest projektem **otwartym do studiowania i dalszego rozwijania**, a nie zamkniętym produktem konsumenckim. Pokazuje rozdzielenie zadań pomiędzy trzy mikrokontrolery: **DUE jako interfejs**, **ESP32 #1 jako sterownik DSP**, **ESP32 #2 jako odbiornik Bluetooth**. Dwa projekty SigmaStudio pozwalają prześledzić również logikę wewnętrzną ADAU1452.

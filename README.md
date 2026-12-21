@@ -36,7 +36,7 @@ To **strojenie z sygnałami testowymi**, a nie niesłyszalny Adaptive EQ działa
 
 ### Zobacz mikser i jego interfejs
 
-![Oryginalna grafika ekranu VU](docs/assets/gui/vu_bg_from_sd_preview.png)
+![Ekran VU — ilustracja poprawiona](docs/assets/gui/vu_meter.webp)
 
 ![Ekran „Seting” z generatorami sygnałów](docs/assets/gui/setting_screen.png)
 

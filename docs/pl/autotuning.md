@@ -66,7 +66,7 @@ Dla wyników **Reference, AVG, MAX, BEST i końcowej weryfikacji** uwzględniane
 
 W ten sposób można zobaczyć, zastosować, ręcznie poprawić i zapisać ustawienia AutoTuning jako preset. **W dostarczonym firmware v39 ekran ten nazywa się `EQ20` (20 pasm na kanał); nazwa `EQ27` nie występuje w kodzie.** Informacja o powrocie do korektora jest zgodna z rzeczywistą implementacją przycisków M0.
 
-![Panel EQ20 z wynikami strojenia i presetami](../../hardware/photos/construction/04_montaz_AG4Mix.jpg)
+![Panel EQ20 z wynikami strojenia i presetami — ilustracja poprawiona](../assets/gui/eq20.webp)
 
 ## Co widzi użytkownik?
 

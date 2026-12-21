@@ -36,7 +36,7 @@ AutoEQ **uses test signals**; it is not an inaudible, always-on adaptive correct
 
 ### See the interface
 
-![Original microSD VU screen artwork](docs/assets/gui/vu_bg_from_sd_preview.png)
+![VU screen — enhanced illustration](docs/assets/gui/vu_meter.webp)
 
 ![“Seting” signal-generator screen](docs/assets/gui/setting_screen.png)
 
