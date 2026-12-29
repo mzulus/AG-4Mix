@@ -64,7 +64,7 @@ Two **edge bands, 75 Hz and 13.5 kHz**, are also measured. They are **actively a
 - **M0 L/R** — separately measured left and right correction (`AE_L.TXT` and `AE_R.TXT`);
 - **M0 LR** — combined L+R result (`AE_LR.TXT`) applied to both channels.
 
-The resulting EQ can be viewed, adjusted manually and saved to user presets. **The published v39 firmware calls this screen `EQ20` (20 bands per channel); there is no `EQ27` screen in the supplied source.**
+The resulting EQ can be viewed, adjusted manually and saved to user presets. **The Arduino DUE v39 firmware calls this screen `EQ20` (20 bands per channel); there is no `EQ27` screen in the supplied source.**
 
 ![EQ20 panel — enhanced illustration](../assets/gui/eq20.webp)
 
@@ -82,7 +82,7 @@ The 9-inch TFT displays test-signal activity, analysis and EQ calculation states
 
 ## Explore the implementation
 
-- [AutoTuning algorithm: `auto_tune.cpp`](../../firmware/ESP32_DSP_v39/auto_tune.cpp).
+- [AutoTuning algorithm: `auto_tune.cpp`](../../firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/auto_tune.cpp).
 - [Touchscreen controls: `screen_tuning.cpp`](../../firmware/Arduino_DUE_v39/screen_tuning.cpp).
 - [SigmaStudio TUNING source project](../../sigmastudio/projects/ADAU1452_Tuning.dspproj).
 - [Project limitations](limitations.md).

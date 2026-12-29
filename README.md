@@ -53,11 +53,13 @@ Konstruktor AG 4Mix opracował koncepcję, wykonał urządzenie i przeprowadzał
 
 ## Ważne przed kompilacją ESP32 #1 — sześć brakujących plików `.h`
 
+**[Kod sterownika ADAU1452 · ESP32 V40 M2](firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/)**
+
 **Kod sterujący ADAU1452 nie jest od razu gotowy do kompilacji.** W publicznym repozytorium nie ma sześciu nagłówków generowanych przez SigmaStudio. Udostępniliśmy natomiast oba projekty `.dspproj`. Każdy może wygenerować pliki `.h` lokalnie i umieścić je **bez zmiany nazw w tym samym katalogu co `.ino` ESP32 sterującego DSP**.
 
 **[➡ Instrukcja krok po kroku dla początkujących: SigmaStudio 4.7 → pliki `.h` → Arduino IDE](docs/pl/sigmastudio_export_krok_po_kroku.md)**
 
-[English step-by-step guide](docs/en/sigmastudio_export_step_by_step.md) · [Lista sześciu wymaganych plików](firmware/ESP32_DSP_v39/READ_ME_FIRST.md)
+[English step-by-step guide](docs/en/sigmastudio_export_step_by_step.md) · [Lista sześciu wymaganych plików](firmware/ESP32_DSP_v40/READ_ME_FIRST.md)
 
 
 ## Dokumentacja i źródła

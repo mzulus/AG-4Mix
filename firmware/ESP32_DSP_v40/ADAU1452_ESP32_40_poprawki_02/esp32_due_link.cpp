@@ -1,3 +1,4 @@
+extern bool mixerMonitorEnabled();
 extern const char* getSettingSineReadErrorForDue();
 extern bool getSettingSineForDue(unsigned long v[4]);
 extern bool setSettingSineFromDue(const unsigned long v[4]);
@@ -71,7 +72,7 @@ extern bool setBluetoothLimiterFromDue(bool on);
 extern bool setLineLimiterFromDue(bool on);
 extern bool setSumLimiterFromDue(bool on);
 extern bool setAuxEq20FromDue(bool on);
-extern bool setSumEq20FromDue(bool on);
+extern bool setSumEq20FromDue(bool eqOff);
 extern bool getMicLimiterForDue();
 extern bool getBluetoothLimiterForDue();
 extern bool getLineLimiterForDue();
@@ -193,10 +194,16 @@ static void resetRxParser()
 
 static void sendFrame(char type, const char *payload)
 {
-  if ((strncmp(payload,"BTSC",4)==0||strncmp(payload,"BTCR",4)==0||strncmp(payload,"BTMEM",5)==0)) Serial.printf("[BT LIMITER TX] type=%c payload=%s\n",type,payload);
-  if (strncmp(payload,"LNSC",4)==0||strncmp(payload,"LNCR",4)==0||strncmp(payload,"LNMEM",5)==0) Serial.printf("[LINE LIMITER TX] type=%c payload=%s\n",type,payload);
-  if(strncmp(payload,"MCSC",4)==0||strncmp(payload,"MCCR",4)==0||strncmp(payload,"MCMEM",5)==0) Serial.printf("[MIC LIMITER TX] type=%c payload=%s\n",type,payload);
-  if(strncmp(payload,"SMSC",4)==0||strncmp(payload,"SMCR",4)==0||strncmp(payload,"SMMEM",5)==0) Serial.printf("[SUM LIMITER TX] type=%c payload=%s\n",type,payload);
+  // Wyciszamy tylko kopie na USB. Ramki do DUE zawsze wychodza przez UART2.
+  // Bledu nie wolno ukryc, nawet gdy odpowiedz jest jedynym sladem nieudanego zapisu.
+  if (type == 'S' && (strstr(payload, "ERR,") || strstr(payload, "NACK,"))) {
+    Serial.printf("[ERR] ESP32->DUE %s\n", payload);
+  } else if (type == 'S' && mixerMonitorEnabled()) {
+    if ((strncmp(payload,"BTSC",4)==0||strncmp(payload,"BTCR",4)==0||strncmp(payload,"BTMEM",5)==0)) Serial.printf("[BT LIMITER TX] type=%c payload=%s\n",type,payload);
+    if (strncmp(payload,"LNSC",4)==0||strncmp(payload,"LNCR",4)==0||strncmp(payload,"LNMEM",5)==0) Serial.printf("[LINE LIMITER TX] type=%c payload=%s\n",type,payload);
+    if(strncmp(payload,"MCSC",4)==0||strncmp(payload,"MCCR",4)==0||strncmp(payload,"MCMEM",5)==0) Serial.printf("[MIC LIMITER TX] type=%c payload=%s\n",type,payload);
+    if(strncmp(payload,"SMSC",4)==0||strncmp(payload,"SMCR",4)==0||strncmp(payload,"SMMEM",5)==0) Serial.printf("[SUM LIMITER TX] type=%c payload=%s\n",type,payload);
+  }
   DuePort.write(STX);
   DuePort.write((uint8_t)type);
   DuePort.print(payload);
@@ -300,7 +307,7 @@ void esp32DueLinkCaptureBtLimiterDefaults(){
   matched=llabs((long long)actual-expected[i])<=1;
  }
  btCurveReady=matched;btScalarDefaultsValid=true;btScalarFault=false;
- Serial.printf("[BT LIMITER DEFAULTS] Captured 57 words; curve metadata=%s\n",matched?"OK":"UNMATCHED");
+ if (!matched || mixerMonitorEnabled()) Serial.printf("[BT LIMITER DEFAULTS] Captured 57 words; curve metadata=%s\n",matched?"OK":"UNMATCHED");
 }
 
 static bool btScalarRead(uint8_t b[4][4],double v[4]) {
@@ -308,7 +315,7 @@ static bool btScalarRead(uint8_t b[4][4],double v[4]) {
   if(!i2cRead4(btScalarAddr[n],b[n])){Serial.printf("[BT LIMITER READ] I2C ERROR id=%d addr=0x%04X\n",n+4,btScalarAddr[n]);return false;}
   uint32_t w=BtLimiterScalar::word(b[n]);
   v[n]=w==btScalarKnownWord[n]?btScalarKnown[n]:BtLimiterScalar::decode(n+4,w);
-  Serial.printf("[BT LIMITER READ] id=%d addr=0x%04X word=0x%08lX value=%.6f\n",n+4,btScalarAddr[n],(unsigned long)w,v[n]);
+  if (mixerMonitorEnabled()) Serial.printf("[BT LIMITER READ] id=%d addr=0x%04X word=0x%08lX value=%.6f\n",n+4,btScalarAddr[n],(unsigned long)w,v[n]);
   // Decoded, quantized DSP values may lie just outside the nominal range.
   if(!isfinite(v[n]) || v[n]< (n==0?-24.01:0.99) || v[n]>(n==0?24.01:(n==1?500.5:2100)))return false;
  }
@@ -346,7 +353,7 @@ static void btScalarSet(int id,double value) {
   sendFrame('S',restored?"BTSCERR,WRITE_ROLLED_BACK":"BTSCERR,RESET_REQUIRED");return;
  }
  for(int i=0;i<4;i++)if(changed[i]){btScalarKnown[i]=v[i];btScalarKnownWord[i]=BtLimiterScalar::word(next[i]);}
- Serial.printf("[BT LIMITER] DSP OK id=%d value=%.4f Hold=%.4f\n",id,value,v[2]);
+ if (mixerMonitorEnabled()) Serial.printf("[BT LIMITER] DSP OK id=%d value=%.4f Hold=%.4f\n",id,value,v[2]);
  btPresetActive=0;btScalarState();btPresetState();
 }
 
@@ -403,7 +410,7 @@ static void btCurveSet(int id,double value){
  for(int i=0;i<53;i++)BtLimiterScalar::bytes(words[i],target+4*i);
  if(!btCurveApply(target))return;
  btCurveParams=next;btCurvePackedGain=v[0];
- Serial.printf("[BT LIMITER CURVE] DSP OK id=%d value=%.4f; 53 points verified\n",id,value);
+ if (mixerMonitorEnabled()) Serial.printf("[BT LIMITER CURVE] DSP OK id=%d value=%.4f; 53 points verified\n",id,value);
  btPresetActive=0;btCurveState();btPresetState();
 }
 static void btScalarReset(){
@@ -418,7 +425,7 @@ static void btScalarReset(){
  btCurveParams=btCurveInitial;btCurvePackedGain=0;
  char msg[100];snprintf(msg,sizeof(msg),"BTSCRESETOK,%.4f,%.4f,%.4f,%.4f",btScalarKnown[0],btScalarKnown[1],btScalarKnown[2],btScalarKnown[3]);
  btPresetActive=0;sendFrame('S',msg);btCurveState();btPresetState();
- Serial.println("[BT LIMITER RESET] DSP verified - 57 loaded words restored");
+ if (mixerMonitorEnabled()) Serial.println("[BT LIMITER RESET] DSP verified - 57 loaded words restored");
 }
 static_assert(MOD_COMPRESSOR2_3_ALG0_STDRMSCOMPRESSOREXPGAINALGS3003DECAY_ADDR==MOD_COMPRESSOR2_3_ALG0_STDRMSCOMPRESSOREXPGAINALGS3003TC_ADDR+2,"Decay must be contiguous");
 static_assert(MOD_COMPRESSOR2_3_ALG0_STDRMSCOMPRESSOREXPGAINALGS3003ATTENUATION_ADDR==MOD_COMPRESSOR2_3_ALG0_STDRMSCOMPRESSOREXPGAINALGS3003TC_ADDR+3,"Gain must be contiguous");
@@ -488,7 +495,7 @@ static void btPresetCommand(bool save,int slot){
   btPresetActive=slot;btScalarState();btCurveState();
  }
  char msg[64];snprintf(msg,sizeof(msg),"BTMEMACK,%s,%d,%u,%d",save?"SAVE":"LOAD",slot,(unsigned)btPresetMask(),btPresetActive);sendFrame('S',msg);
- Serial.printf("[BT LIMITER MEMORY] %s M%d OK - %s\n",save?"SAVE":"LOAD",slot,save?"NVS verified":"57 DSP words verified");
+ if (mixerMonitorEnabled()) Serial.printf("[BT LIMITER MEMORY] %s M%d OK - %s\n",save?"SAVE":"LOAD",slot,save?"NVS verified":"57 DSP words verified");
 }
 
 #include "line_limiter_dsp.h"
@@ -926,8 +933,10 @@ static void sendStateDbToDue(const char* key, float db, bool syncFrame = false)
   snprintf(payload, sizeof(payload), "%s,%.1f", key, db);
   if (syncFrame) sendMixerSyncPayload(payload);
   else           sendFrame('S', payload);
-  Serial.print("[ESP32] Wyslano STATE: ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Wyslano STATE: ");
+    Serial.println(payload);
+  }
 }
 
 static void sendStateBoolToDue(const char* key, bool on, bool syncFrame = false)
@@ -936,8 +945,10 @@ static void sendStateBoolToDue(const char* key, bool on, bool syncFrame = false)
   snprintf(payload, sizeof(payload), "%s,%d", key, on ? 1 : 0);
   if (syncFrame) sendMixerSyncPayload(payload);
   else           sendFrame('S', payload);
-  Serial.print("[ESP32] Wyslano SWITCH: ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Wyslano SWITCH: ");
+    Serial.println(payload);
+  }
 }
 
 static void sendMicEq6StateToDue(uint8_t band, bool syncFrame = false)
@@ -1048,9 +1059,11 @@ static void beginMixerStateSyncFromDue()
   gMixerStateSyncAttempt = 1;
   gMixerStateSyncLastSendMs = 0;
   gMixerStateSyncAckDeadlineMs = 0;
-  Serial.printf("[POINT I] DUE gotowe - rozpoczynam FILTERSYNC %u/%u\n",
-                (unsigned)gMixerStateSyncAttempt,
-                (unsigned)MIXER_STATE_SYNC_MAX_ATTEMPTS);
+  if (mixerMonitorEnabled()) {
+    Serial.printf("[POINT I] DUE gotowe - rozpoczynam FILTERSYNC %u/%u\n",
+                  (unsigned)gMixerStateSyncAttempt,
+                  (unsigned)MIXER_STATE_SYNC_MAX_ATTEMPTS);
+  }
 }
 
 static void handleMixerStateSyncAck(const char* payload)
@@ -1086,8 +1099,10 @@ static void handleMixerStateSyncAck(const char* payload)
     gMixerStateSyncActive = false;
     gMixerStateSyncWaitingAck = false;
     lastSendMs = millis();
-    Serial.printf("[POINT I] FILTERSYNC OK | komplet %u/%u | proba %u/%u\n",
-                  got, expected, attempt, (unsigned)MIXER_STATE_SYNC_MAX_ATTEMPTS);
+    if (mixerMonitorEnabled()) {
+      Serial.printf("[POINT I] FILTERSYNC OK | komplet %u/%u | proba %u/%u\n",
+                    got, expected, attempt, (unsigned)MIXER_STATE_SYNC_MAX_ATTEMPTS);
+    }
     return;
   }
 
@@ -1183,10 +1198,12 @@ static void serviceMixerStateSync()
         sendFrame('S', payload);
         gMixerStateSyncWaitingAck = true;
         gMixerStateSyncAckDeadlineMs = now + MIXER_STATE_SYNC_ACK_TIMEOUT_MS;
-        Serial.printf("[POINT I] Pelny stan MIXER wyslany - czekam na ACK | %u ramek | proba %u/%u\n",
-                      (unsigned)MIXER_STATE_SYNC_DATA_FRAMES,
-                      (unsigned)gMixerStateSyncAttempt,
-                      (unsigned)MIXER_STATE_SYNC_MAX_ATTEMPTS);
+        if (mixerMonitorEnabled()) {
+          Serial.printf("[POINT I] Pelny stan MIXER wyslany - czekam na ACK | %u ramek | proba %u/%u\n",
+                        (unsigned)MIXER_STATE_SYNC_DATA_FRAMES,
+                        (unsigned)gMixerStateSyncAttempt,
+                        (unsigned)MIXER_STATE_SYNC_MAX_ATTEMPTS);
+        }
         return;
       }
       break;
@@ -1431,8 +1448,10 @@ static void handleLineSource(const char* payload) {
 
 static void handleControlFrame(const char *payload)
 {
-  Serial.print("[ESP32] Komenda CTRL: ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Komenda CTRL: ");
+    Serial.println(payload);
+  }
 
   if (!controlCommandAllowedForCurrentMode(payload)) {
     if(strcmp(payload,"LINESRCGET")==0 || strncmp(payload,"LINESRC,",8)==0 || strncmp(payload,"LINE,",5)==0)sendFrame('S',"LINESRCERR,MODE");
@@ -1541,7 +1560,7 @@ static void handleControlFrame(const char *payload)
     // dzialajacego AutoEQ - tylko ponownie potwierdzamy przyjecie.
     if (autoTuneIsRunning()) {
       sendFrame('S', "TUNE_CMD_ACK,START");
-      Serial.println("[TUNE LINK] Powtorny TUNE_START podczas aktywnego AutoEQ -> ACK bez restartu");
+      if (mixerMonitorEnabled()) Serial.println("[TUNE LINK] Powtorny TUNE_START podczas aktywnego AutoEQ -> ACK bez restartu");
       return;
     }
 
@@ -1576,8 +1595,10 @@ static void handleControlFrame(const char *payload)
         }
       }
 
-      Serial.print("[ESP32] AutoEQ target curve: ");
-      Serial.println(args);
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] AutoEQ target curve: ");
+        Serial.println(args);
+      }
 
       autoTuneSetTargetCurveFromDue(args);
       autoTuneSetRunModeFromDue(
@@ -1596,7 +1617,7 @@ static void handleControlFrame(const char *payload)
     if (ok) {
       autoTuneStart();
       sendFrame('S', "TUNE_CMD_ACK,START");
-      Serial.println("[TUNE LINK] ACK START");
+      if (mixerMonitorEnabled()) Serial.println("[TUNE LINK] ACK START");
     } else {
       sendFrame('S', "TUNE_CMD_NACK,START");
       esp32DueLinkSendLoadError("TUNE_START");
@@ -1626,7 +1647,7 @@ static void handleControlFrame(const char *payload)
     if (gLastTuneMicAckKind == 'O' &&
         (uint32_t)(millis() - gLastTuneMicAckMs) < 2000UL) {
       sendFrame('S', "TUNE_CMD_ACK,MIC_OUTSIDE");
-      Serial.println("[TUNE LINK] Powtorny MIC_OUTSIDE -> ACK bez resetu timera");
+      if (mixerMonitorEnabled()) Serial.println("[TUNE LINK] Powtorny MIC_OUTSIDE -> ACK bez resetu timera");
       return;
     }
 
@@ -1637,7 +1658,7 @@ static void handleControlFrame(const char *payload)
       gLastTuneMicAckKind = 'O';
       gLastTuneMicAckMs = millis();
       sendFrame('S', "TUNE_CMD_ACK,MIC_OUTSIDE");
-      Serial.println("[TUNE LINK] ACK MIC_OUTSIDE");
+      if (mixerMonitorEnabled()) Serial.println("[TUNE LINK] ACK MIC_OUTSIDE");
     } else {
       sendFrame('S', "TUNE_CMD_NACK,MIC_OUTSIDE");
       esp32DueLinkSendLoadError("MIC_OUTSIDE");
@@ -1659,7 +1680,7 @@ static void handleControlFrame(const char *payload)
     if (gLastTuneMicAckKind == 'I' &&
         (uint32_t)(millis() - gLastTuneMicAckMs) < 2000UL) {
       sendFrame('S', "TUNE_CMD_ACK,MIC_INSIDE");
-      Serial.println("[TUNE LINK] Powtorny MIC_INSIDE -> ACK bez resetu timera");
+      if (mixerMonitorEnabled()) Serial.println("[TUNE LINK] Powtorny MIC_INSIDE -> ACK bez resetu timera");
       return;
     }
 
@@ -1670,7 +1691,7 @@ static void handleControlFrame(const char *payload)
       gLastTuneMicAckKind = 'I';
       gLastTuneMicAckMs = millis();
       sendFrame('S', "TUNE_CMD_ACK,MIC_INSIDE");
-      Serial.println("[TUNE LINK] ACK MIC_INSIDE");
+      if (mixerMonitorEnabled()) Serial.println("[TUNE LINK] ACK MIC_INSIDE");
     } else {
       sendFrame('S', "TUNE_CMD_NACK,MIC_INSIDE");
       esp32DueLinkSendLoadError("MIC_INSIDE");
@@ -1981,8 +2002,10 @@ static void handleControlFrame(const char *payload)
 
     if (setAuxEq20FromDue(on)) {
       sendStateBoolToDue("AUXEQ20PP", on);
-      Serial.print("[ESP32] AUX EQ20 ");
-      Serial.println(on ? "ON" : "OFF");
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] AUX EQ20 ");
+        Serial.println(on ? "ON" : "OFF");
+      }
     } else {
       Serial.println("[ESP32] BLAD ustawiania AUXEQ20PP");
     }
@@ -1991,12 +2014,14 @@ static void handleControlFrame(const char *payload)
   }
 
   if (strncmp(payload, "SUMEQ20PP,", 10) == 0) {
-    bool on = (atoi(payload + 10) != 0);
+    const bool eqOff = (atoi(payload + 10) != 0);  // DUE przesyla flage OFF
 
-    if (setSumEq20FromDue(on)) {
-      sendStateBoolToDue("SUMEQ20PP", on);
-      Serial.print("[ESP32] SUM EQ20 ");
-      Serial.println(on ? "ON" : "OFF");
+    if (setSumEq20FromDue(eqOff)) {
+      sendStateBoolToDue("SUMEQ20PP", eqOff);
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] SUM EQ20 ");
+        Serial.println(eqOff ? "OFF" : "ON");
+      }
     } else {
       Serial.println("[ESP32] BLAD ustawiania SUMEQ20PP");
     }
@@ -2016,8 +2041,10 @@ static void handleControlFrame(const char *payload)
     float db = atof(payload + 8);
     if (setMicDoublerStrengthDbFromDue(db)) {
       const float appliedDb = getMicDoublerStrengthDbForDue();
-      Serial.print("[ESP32] MICDBLG db=");
-      Serial.println(appliedDb, 1);
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] MICDBLG db=");
+        Serial.println(appliedDb, 1);
+      }
       // Odeslij faktycznie zastosowana wartosc, aby GUI DUE bylo zawsze
       // zsynchronizowane z Gain_6 w ADAU1452.
       sendStateDbToDue("MICDBLG", appliedDb);
@@ -2040,10 +2067,12 @@ static void handleControlFrame(const char *payload)
     if (!setMicEq6BandDbFromDue((uint8_t)band, db)) {
       Serial.println("[ESP32] BLAD ustawiania MICEQ6 z ramki CTRL");
     } else {
-      Serial.print("[ESP32] MICEQ6 band=");
-      Serial.print(band);
-      Serial.print(" db=");
-      Serial.println(db, 1);
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] MICEQ6 band=");
+        Serial.print(band);
+        Serial.print(" db=");
+        Serial.println(db, 1);
+      }
       sendMicEq6StateToDue((uint8_t)band);
     }
     return;
@@ -2088,7 +2117,7 @@ static void handleControlFrame(const char *payload)
     if (!setBtPeq4FromDue((uint8_t)band, freqHz, q, db)) {
       Serial.println("[ESP32] BLAD ustawiania BTPEQ4");
     } else {
-      Serial.printf("[ESP32] BTPEQ4 band=%ld F=%.1f Q=%.2f G=%.1f\n", band, freqHz, q, db);
+      if (mixerMonitorEnabled()) Serial.printf("[ESP32] BTPEQ4 band=%ld F=%.1f Q=%.2f G=%.1f\n", band, freqHz, q, db);
       sendBtPeq4StateToDue((uint8_t)band);
     }
     return;
@@ -2133,7 +2162,7 @@ static void handleControlFrame(const char *payload)
     if (!setLinePeq4FromDue((uint8_t)band, freqHz, q, db)) {
       Serial.println("[ESP32] BLAD ustawiania LINEPEQ4");
     } else {
-      Serial.printf("[ESP32] LINEPEQ4 band=%ld F=%.1f Q=%.2f G=%.1f\n", band, freqHz, q, db);
+      if (mixerMonitorEnabled()) Serial.printf("[ESP32] LINEPEQ4 band=%ld F=%.1f Q=%.2f G=%.1f\n", band, freqHz, q, db);
       sendLinePeq4StateToDue((uint8_t)band);
     }
     return;
@@ -2177,7 +2206,7 @@ static void handleControlFrame(const char *payload)
     if (!setBtEq5BandDbFromDue((uint8_t)peqBand, db)) {
       Serial.println("[ESP32] BLAD ustawiania BTEQ5 z ramki CTRL");
     } else {
-      Serial.printf("[ESP32] BTEQ5 legacy band=%d -> PEQ4 band=%d db=%.1f\n", legacyBand, peqBand, db);
+      if (mixerMonitorEnabled()) Serial.printf("[ESP32] BTEQ5 legacy band=%d -> PEQ4 band=%d db=%.1f\n", legacyBand, peqBand, db);
       sendBtPeq4StateToDue((uint8_t)peqBand);
     }
     return;
@@ -2218,7 +2247,7 @@ static void handleControlFrame(const char *payload)
     if (!setLineEq5BandDbFromDue((uint8_t)peqBand, db)) {
       Serial.println("[ESP32] BLAD ustawiania LINEEQ5 z ramki CTRL");
     } else {
-      Serial.printf("[ESP32] LINEEQ5 legacy band=%d -> PEQ4 band=%d db=%.1f\n", legacyBand, peqBand, db);
+      if (mixerMonitorEnabled()) Serial.printf("[ESP32] LINEEQ5 legacy band=%d -> PEQ4 band=%d db=%.1f\n", legacyBand, peqBand, db);
       sendLinePeq4StateToDue((uint8_t)peqBand);
     }
     return;
@@ -2245,10 +2274,12 @@ static void handleControlFrame(const char *payload)
     if (!setSubBassFromDue(freqHz, db)) {
       Serial.println("[ESP32] BLAD ustawiania SUBBASS z ramki CTRL");
     } else {
-      Serial.print("[ESP32] SUBBASS Hz=");
-      Serial.print(freqHz, 0);
-      Serial.print(" dB=");
-      Serial.println(db, 1);
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] SUBBASS Hz=");
+        Serial.print(freqHz, 0);
+        Serial.print(" dB=");
+        Serial.println(db, 1);
+      }
       sendSubBassStateToDue();
     }
     return;
@@ -2275,12 +2306,14 @@ static void handleControlFrame(const char *payload)
     if (!setEq20BandDbFromDue(channel, (uint8_t)band, db)) {
       Serial.println("[ESP32] BLAD ustawiania EQ20 z ramki CTRL");
     } else {
-      Serial.print("[ESP32] EQ20 channel=");
-      Serial.print(channel);
-      Serial.print(" band=");
-      Serial.print(band);
-      Serial.print(" db=");
-      Serial.println(db, 1);
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] EQ20 channel=");
+        Serial.print(channel);
+        Serial.print(" band=");
+        Serial.print(band);
+        Serial.print(" db=");
+        Serial.println(db, 1);
+      }
       sendEq20StateToDue(channel, (uint8_t)band);
     }
     return;
@@ -2292,9 +2325,11 @@ static void handleControlFrame(const char *payload)
     if (!setGenerator440DbFromDue(db)) {
       Serial.println("[ESP32] BLAD ustawiania GEN440 z ramki CTRL");
     } else {
-      Serial.print("[ESP32] GEN440 ustawiony na ");
-      Serial.print(getGenerator440DbForDue(), 1);
-      Serial.println(" dB");
+      if (mixerMonitorEnabled()) {
+        Serial.print("[ESP32] GEN440 ustawiony na ");
+        Serial.print(getGenerator440DbForDue(), 1);
+        Serial.println(" dB");
+      }
     }
     return;
   }
@@ -2304,15 +2339,17 @@ static void handleControlFrame(const char *payload)
 
 static void handleFrame(char type, const char *payload)
 {
-  Serial.print("[DUE->ESP32] type=");
-  Serial.print(type);
-  Serial.print(" payload=");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[DUE->ESP32] type=");
+    Serial.print(type);
+    Serial.print(" payload=");
+    Serial.println(payload);
+  }
 
   if (type == 'H') {
     if (strcmp(payload, "HELLO") == 0) {
       sendFrame('H', "READY");
-      Serial.println("[ESP32] Odpowiedz: READY");
+      if (mixerMonitorEnabled()) Serial.println("[ESP32] Odpowiedz: READY");
       // Punkt I: DUE samo potwierdzi gotowosc przez FILTERSYNC_READY.
       return;
     }
@@ -2363,13 +2400,13 @@ void esp32DueLinkSendReady()
 void esp32DueLinkSendTuneLoaded()
 {
   sendFrame('S', "TUNE_LOADED");
-  Serial.println("[ESP32] Wyslano TUNE_LOADED do DUE");
+  if (mixerMonitorEnabled()) Serial.println("[ESP32] Wyslano TUNE_LOADED do DUE");
 }
 
 void esp32DueLinkSendMixerLoaded()
 {
   sendFrame('S', "MIKSER_LOADED");
-  Serial.println("[ESP32] Wyslano MIKSER_LOADED do DUE");
+  if (mixerMonitorEnabled()) Serial.println("[ESP32] Wyslano MIKSER_LOADED do DUE");
 }
 
 void esp32DueLinkSendLoadAttempt(const char* which, uint8_t attempt, uint8_t maxAttempts)
@@ -2380,8 +2417,10 @@ void esp32DueLinkSendLoadAttempt(const char* which, uint8_t attempt, uint8_t max
            (unsigned)attempt,
            (unsigned)maxAttempts);
   sendFrame('S', payload);
-  Serial.print("[ESP32] Wyslano ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Wyslano ");
+    Serial.println(payload);
+  }
 }
 
 void esp32DueLinkSendLoadRetry(const char* which, uint8_t nextAttempt, uint8_t maxAttempts)
@@ -2582,8 +2621,10 @@ static void sendMasterToDue(float db)
   snprintf(payload, sizeof(payload), "MASTER,%.1f", db);
   sendFrame('M', payload);
 
-  Serial.print("[ESP32] Wyslano MASTER: ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Wyslano MASTER: ");
+    Serial.println(payload);
+  }
 }
 
 static void sendBluetoothToDue(float db)
@@ -2592,8 +2633,10 @@ static void sendBluetoothToDue(float db)
   snprintf(payload, sizeof(payload), "BT,%.1f", db);
   sendFrame('B', payload);
 
-  Serial.print("[ESP32] Wyslano BLUETOOTH: ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Wyslano BLUETOOTH: ");
+    Serial.println(payload);
+  }
 }
 
 static void sendMicToDue(float db)
@@ -2602,6 +2645,8 @@ static void sendMicToDue(float db)
   snprintf(payload, sizeof(payload), "MIC,%.1f", db);
   sendFrame('I', payload);
 
-  Serial.print("[ESP32] Wyslano MIC: ");
-  Serial.println(payload);
+  if (mixerMonitorEnabled()) {
+    Serial.print("[ESP32] Wyslano MIC: ");
+    Serial.println(payload);
+  }
 }

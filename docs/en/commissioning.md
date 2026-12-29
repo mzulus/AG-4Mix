@@ -7,7 +7,7 @@ This is prototype guidance, not a fully validated wiring instruction.
 3. Verify common star ground at the main PSU and polarity of 47 µF capacitors.
 4. Connect modules only to documented, rated power inputs.
 5. Install Arduino DUE v39 firmware and check TFT, touch and joystick.
-6. Install ESP32 #1 DSP firmware **only with matching, legally obtained SigmaStudio exports**.
+6. Install [ESP32 #1 DSP firmware V40 M2](../../firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/) **only with matching, legally obtained SigmaStudio exports**.
 7. Check 115200-baud UART and I²C 7-bit address 0x3B.
 8. Install ESP32 #2 Bluetooth firmware using Arduino IDE 2.3.5 / Espressif Arduino-ESP32 **2.0.17**.
 9. Copy exact VU BMP assets to `/GRAFIKA/` on microSD before testing VU.

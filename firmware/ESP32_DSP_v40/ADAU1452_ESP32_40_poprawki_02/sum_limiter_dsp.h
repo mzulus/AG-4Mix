@@ -41,7 +41,7 @@ void esp32DueLinkCaptureSumLimiterDefaults(){
   matched=llabs((long long)actual-expected[i])<=1;
  }
  smCurveReady=matched;smScalarDefaultsValid=true;smScalarFault=false;
- Serial.printf("[SUM LIMITER DEFAULTS] Captured 57 words; curve metadata=%s\n",matched?"OK":"UNMATCHED");
+ if (!matched || mixerMonitorEnabled()) Serial.printf("[SUM LIMITER DEFAULTS] Captured 57 words; curve metadata=%s\n",matched?"OK":"UNMATCHED");
 }
 
 static bool smScalarRead(uint8_t b[4][4],double v[4]) {
@@ -49,7 +49,7 @@ static bool smScalarRead(uint8_t b[4][4],double v[4]) {
   if(!i2cRead4(smScalarAddr[n],b[n])){Serial.printf("[SUM LIMITER READ] I2C ERROR id=%d addr=0x%04X\n",n+4,smScalarAddr[n]);return false;}
   uint32_t w=BtLimiterScalar::word(b[n]);
   v[n]=w==smScalarKnownWord[n]?smScalarKnown[n]:BtLimiterScalar::decode(n+4,w);
-  Serial.printf("[SUM LIMITER READ] id=%d addr=0x%04X word=0x%08lX value=%.6f\n",n+4,smScalarAddr[n],(unsigned long)w,v[n]);
+  if (mixerMonitorEnabled()) Serial.printf("[SUM LIMITER READ] id=%d addr=0x%04X word=0x%08lX value=%.6f\n",n+4,smScalarAddr[n],(unsigned long)w,v[n]);
   // Decoded, quantized DSP values may lie just outside the nominal range.
   if(!isfinite(v[n]) || v[n]< (n==0?-24.01:0.99) || v[n]>(n==0?24.01:(n==1?500.5:2100)))return false;
  }
@@ -87,7 +87,7 @@ static void smScalarSet(int id,double value) {
   sendFrame('S',restored?"SMSCERR,WRITE_ROLLED_BACK":"SMSCERR,RESET_REQUIRED");return;
  }
  for(int i=0;i<4;i++)if(changed[i]){smScalarKnown[i]=v[i];smScalarKnownWord[i]=BtLimiterScalar::word(next[i]);}
- Serial.printf("[SUM LIMITER] DSP OK id=%d value=%.4f Hold=%.4f\n",id,value,v[2]);
+ if (mixerMonitorEnabled()) Serial.printf("[SUM LIMITER] DSP OK id=%d value=%.4f Hold=%.4f\n",id,value,v[2]);
  smPresetActive=0;smScalarState();smPresetState();
 }
 
@@ -144,7 +144,7 @@ static void smCurveSet(int id,double value){
  for(int i=0;i<53;i++)BtLimiterScalar::bytes(words[i],target+4*i);
  if(!smCurveApply(target))return;
  smCurveParams=next;smCurvePackedGain=v[0];
- Serial.printf("[SUM LIMITER CURVE] DSP OK id=%d value=%.4f; 53 points verified\n",id,value);
+ if (mixerMonitorEnabled()) Serial.printf("[SUM LIMITER CURVE] DSP OK id=%d value=%.4f; 53 points verified\n",id,value);
  smPresetActive=0;smCurveState();smPresetState();
 }
 static void smScalarReset(){
@@ -159,7 +159,7 @@ static void smScalarReset(){
  smCurveParams=smCurveInitial;smCurvePackedGain=0;
  char msg[100];snprintf(msg,sizeof(msg),"SMSCRESETOK,%.4f,%.4f,%.4f,%.4f",smScalarKnown[0],smScalarKnown[1],smScalarKnown[2],smScalarKnown[3]);
  smPresetActive=0;sendFrame('S',msg);smCurveState();smPresetState();
- Serial.println("[SUM LIMITER RESET] DSP verified - 57 loaded words restored");
+ if (mixerMonitorEnabled()) Serial.println("[SUM LIMITER RESET] DSP verified - 57 loaded words restored");
 }
 static_assert(MOD_COMPRESSOR2_5_ALG0_STDRMSCOMPRESSOREXPGAINALGS3005DECAY_ADDR==MOD_COMPRESSOR2_5_ALG0_STDRMSCOMPRESSOREXPGAINALGS3005TC_ADDR+2,"Decay must be contiguous");
 static_assert(MOD_COMPRESSOR2_5_ALG0_STDRMSCOMPRESSOREXPGAINALGS3005ATTENUATION_ADDR==MOD_COMPRESSOR2_5_ALG0_STDRMSCOMPRESSOREXPGAINALGS3005TC_ADDR+3,"Gain must be contiguous");
@@ -229,6 +229,6 @@ static void smPresetCommand(bool save,int slot){
   smPresetActive=slot;smScalarState();smCurveState();
  }
  char msg[64];snprintf(msg,sizeof(msg),"SMMEMACK,%s,%d,%u,%d",save?"SAVE":"LOAD",slot,(unsigned)smPresetMask(),smPresetActive);sendFrame('S',msg);
- Serial.printf("[SUM LIMITER MEMORY] %s M%d OK - %s\n",save?"SAVE":"LOAD",slot,save?"NVS verified":"57 DSP words verified");
+ if (mixerMonitorEnabled()) Serial.printf("[SUM LIMITER MEMORY] %s M%d OK - %s\n",save?"SAVE":"LOAD",slot,save?"NVS verified":"57 DSP words verified");
 }
 

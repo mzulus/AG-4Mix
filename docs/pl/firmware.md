@@ -3,8 +3,25 @@
 | Jednostka | Katalog | Stan |
 |---|---|---|
 | Arduino DUE | [`firmware/Arduino_DUE_v39/`](../../firmware/Arduino_DUE_v39/) | Źródła z rewizji 39; pełnej kompilacji tutaj nie wykonano |
-| ESP32 #1 / ADAU1452 | [`firmware/ESP32_DSP_v39/`](../../firmware/ESP32_DSP_v39/) | Źródła bez sześciu wygenerowanych nagłówków SigmaStudio; dołączono projekty `.dspproj`, z których można te eksporty odtworzyć lokalnie |
+| ESP32 #1 / ADAU1452 | [ESP32 V40 M2](../../firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/) | Arduino-ESP32 2.0.17. Do kompilacji potrzeba sześciu zgodnych nagłówków SigmaStudio. |
 | ESP32 #2 / Bluetooth | [`firmware/ESP32_BT_v2_04/`](../../firmware/ESP32_BT_v2_04/) | Użytkownik potwierdził kompilację i poprawne działanie BT na sprzęcie |
+
+## ESP32 #1 · V40 M2
+
+Otwórz [szkic sterownika ADAU1452](../../firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/ADAU1452_ESP32_40_poprawki_02.ino) po dodaniu sześciu nagłówków. Sterownik zachowuje stałe wzmocnienie przy przełączaniu limiterów BT, LINE i SUMY oraz EQ20 na SUMIE. Przy płaskim EQ20 przełączenie nie powinno zmieniać poziomu sygnału. Podbicie pasm i praca limitera nadal wpływają na poziom.
+
+Po każdym załadowaniu programu miksera sterownik ustawia `Gain1_14` na 1 i sprawdza wynik. Autor potwierdził na prototypie wyrównanie poziomów SUMY przy 1 kHz, płaskim EQ20 i wyłączonych limiterach.
+
+### Monitor portu szeregowego ESP32 #1
+
+Ustaw 115200 bit/s i zakończ każdą komendę klawiszem Enter.
+
+| Komenda | Działanie |
+|---|---|
+| `MONITOR 0` | Tryb domyślny po restarcie. Zatrzymuje dodatkowe pomiary i rutynowe logi. Błędy, sterowanie i wskaźniki VU oraz CLIP pozostają aktywne. |
+| `MONITOR 1` | Włącza diagnostykę. Po przełączeniu limitera BT, LINE lub SUMY przez 30 s rejestruje poziomy BT, LINE, SUMY i AUX. |
+| `MONITOR` | Pokazuje bieżący tryb i stan pomiaru. |
+| `H` | Wyświetla listę komend. |
 
 ## Bluetooth — nie zmieniać działającego środowiska
 

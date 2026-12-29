@@ -53,11 +53,13 @@ The human designer developed the concept, built the hardware and performed tests
 
 ## Important before compiling ESP32 #1 — six missing `.h` files
 
+**[ADAU1452 controller source · ESP32 V40 M2](firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/)**
+
 **The ADAU1452 control firmware will not compile immediately after downloading the public repository.** Six SigmaStudio-generated headers are deliberately omitted, while both `.dspproj` source projects are included. Generate the `.h` files locally and place them **without renaming, in the same folder as the ESP32 DSP `.ino` file**.
 
 **[➡ Beginner step-by-step guide: SigmaStudio 4.7 → `.h` exports → Arduino IDE](docs/en/sigmastudio_export_step_by_step.md)**
 
-[Polska instrukcja](docs/pl/sigmastudio_export_krok_po_kroku.md) · [Exact six filenames](firmware/ESP32_DSP_v39/READ_ME_FIRST.md)
+[Polska instrukcja](docs/pl/sigmastudio_export_krok_po_kroku.md) · [Exact six filenames](firmware/ESP32_DSP_v40/READ_ME_FIRST.md)
 
 
 ## Read more

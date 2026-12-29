@@ -64,7 +64,7 @@ Dla wyników **Reference, AVG, MAX, BEST i końcowej weryfikacji** uwzględniane
 - **M0 L/R** — korekcje zapisane oddzielnie dla lewego i prawego kanału (`AE_L.TXT` i `AE_R.TXT`);
 - **M0 LR** — korekcja z pomiaru L+R, wczytywana dla obu kanałów z `AE_LR.TXT`.
 
-W ten sposób można zobaczyć, zastosować, ręcznie poprawić i zapisać ustawienia AutoTuning jako preset. **W dostarczonym firmware v39 ekran ten nazywa się `EQ20` (20 pasm na kanał); nazwa `EQ27` nie występuje w kodzie.** Informacja o powrocie do korektora jest zgodna z rzeczywistą implementacją przycisków M0.
+W ten sposób można zobaczyć, zastosować, ręcznie poprawić i zapisać ustawienia AutoTuning jako preset. **W programie Arduino DUE v39 ekran ten nazywa się `EQ20` (20 pasm na kanał); nazwa `EQ27` nie występuje w kodzie.** Informacja o powrocie do korektora jest zgodna z rzeczywistą implementacją przycisków M0.
 
 ![Panel EQ20 z wynikami strojenia i presetami — ilustracja poprawiona](../assets/gui/eq20.webp)
 
@@ -82,7 +82,7 @@ Panel TFT 9″ wyświetla etap procedury (sygnał testowy, analizę i obliczenie
 
 ## Dla osób chcących sprawdzić implementację
 
-- Algorytm: [`firmware/ESP32_DSP_v39/auto_tune.cpp`](../../firmware/ESP32_DSP_v39/auto_tune.cpp).
+- Algorytm: [`firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/auto_tune.cpp`](../../firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/auto_tune.cpp).
 - Interfejs użytkownika: [`firmware/Arduino_DUE_v39/screen_tuning.cpp`](../../firmware/Arduino_DUE_v39/screen_tuning.cpp).
 - Projekt DSP: [`ADAU1452_Tuning.dspproj`](../../sigmastudio/projects/ADAU1452_Tuning.dspproj).
 - [Opis ograniczeń i status testów](ograniczenia.md).

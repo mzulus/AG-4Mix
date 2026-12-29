@@ -38,7 +38,10 @@ extern void autoTuneOnTuningProgramLoaded();
     RB               -> jednorazowy odczyt CH1/CH2/CH3
     RBALL            -> jednorazowy odczyt wszystkich znanych ReadBack z projektu
     DUMP <addr>      -> odczyt 4 bajtów z dowolnego adresu parametru, np. DUMP 596
-    VERBOSE 0/1      -> wyłącza / włącza szczegółowy log zapisu
+    MONITOR 0        -> muzyka (start). Bez rutynowych logów i dodatkowych pomiarów.
+    MONITOR 1        -> diagnostyka miksera, VERBOSE 1 i pomiary po zmianie limitera
+    MONITOR          -> pokazuje tryb, VERBOSE i stan pomiarów
+    VERBOSE 0/1      -> szczegóły zapisu DSP w trybie MONITOR 1
 */
 
 static const uint8_t SDA_PIN   = 21;
@@ -138,6 +141,8 @@ static const uint16_t PARAM_GAIN_3 = MOD_GAIN_2_ALG0_TARGET_ADDR;   // Line ster
 // Adres pobieramy symbolicznie z aktualnego eksportu SigmaStudio.
 // Dzięki temu zmiana adresacji projektu DSP nie wymaga wpisywania liczby na sztywno.
 static const uint16_t PARAM_MASTER = MOD_SUMA_ALG0_TARGET_ADDR;
+// MIXER: druga galaz XLR kanalu L, przed Inv1_3. Program TUNING ma wlasna mape.
+static const uint16_t PARAM_MIXER_GAIN1_14 = MOD_GAIN1_14_ALG0_TARGET_ADDR;
 static const uint16_t PARAM_MIC_SWITCH  = MOD_DC1_2_DCINPALG145X2VALUE_ADDR;
 static const uint16_t PARAM_BT_SWITCH   = MOD_DC1_9_DCINPALG145X9VALUE_ADDR;
 static const uint16_t PARAM_LINE_SWITCH = MOD_DC1_10_DCINPALG145X10VALUE_ADDR;
@@ -248,44 +253,25 @@ static const uint16_t PARAM_AUX_EQ20_BLOCK = MOD_NX2_1_7_ALG0_SLEW_MODE_ADDR;
 static const uint16_t PARAM_AUX_EQ20_VOL00 = MOD_NX2_1_7_ALG0_STEREOMUXSIGMA3006VOL00_ADDR;
 static const uint16_t PARAM_AUX_EQ20_VOL01 = MOD_NX2_1_7_ALG0_STEREOMUXSIGMA3006VOL01_ADDR;
 
-static const uint16_t PARAM_SUM_EQ20_BLOCK = MOD_NX2_1_6_ALG0_SLEW_MODE_ADDR;
-
 // SUMA EQ20 = Nx2-1_6
 // UWAGA: Nx2 ma dwa parametry VOL00 i VOL01.
 // Trzeba zapisywac oba, bo zapis tylko VOL00 moze dac stan 0/0 = cisza.
 static const uint16_t PARAM_SUM_EQ20_VOL00 = MOD_NX2_1_6_ALG0_STEREOMUXSIGMA3004VOL00_ADDR;
 static const uint16_t PARAM_SUM_EQ20_VOL01 = MOD_NX2_1_6_ALG0_STEREOMUXSIGMA3004VOL01_ADDR;
 
-// ===== KOMPENSACJA POZIOMU EQ20 TYLKO W TORZE SUMA =====
-// UWAGA: z pomiarow wynika, ze stan logiczny komendy dla SUM EQ20
-// jest odwrotny wzgledem rzeczywistej pozycji toru Nx2-1_6.chat
-// Dlatego kompensacja 0.53 musi byc wlaczana dla przeciwnego stanu bool.
+// V40 M2. Staly poziom SUMY L/R, taki jak dotychczas po starcie (EQ20 ON).
+// Dawniej EQ20 OFF usuwal mnoznik 0.53 i podnosil poziom o 5.51 dB.
+// Zapas na podbicia EQ zostaje w obu torach. EQ20 i limiter zmieniaja tylko Nx2.
 static const uint16_t PARAM_SUM_PREGAIN_L = MOD_GAIN1_9_ALG0_TARGET_ADDR;
 static const uint16_t PARAM_SUM_PREGAIN_R = MOD_GAIN1_11_ALG0_TARGET_ADDR;
-static const float EQ20_HEADROOM_GAIN_OFF = 1.00f;
-static const float EQ20_HEADROOM_GAIN_ON  = 0.53f;
+static constexpr float SUM_FIXED_PREGAIN = 1.84f * 0.53f;  // 0.9752
 
-// ===== KOMPENSACJA POZIOMU LIMITERA SUMA =====
-// Te same dwa bloki Gain1_9 / Gain1_11 sa w torze SUMA przed przelacznikiem limitera.
-// Z pomiarow RMS:
-// -22 dB: OFF 64 mV / ON 37 mV  = 1.73
-// -12 dB: OFF 230 mV / ON 125 mV = 1.84
-//  -3 dB: OFF 550 mV / ON 285 mV = 1.93
-// Startowo przyjmujemy wartosc srodkowa 1.84, bo najlepiej odpowiada normalnemu poziomowi pracy.
-static const float SUM_LIMITER_COMP_OFF = 1.00f;
-static const float SUM_LIMITER_COMP_ON  = 1.84f;
-static const float BT_LIMITER_COMP_OFF = 0.321f;
-static const float BT_LIMITER_COMP_ON  = 0.688f;
+// V39 L2. Przy 440 Hz na AUX zmiana 0.321 -> 0.688 dawala skok 6.62 dB.
+// Zachowujemy poziom ON dla obu pozycji. Gain1_x jest wspolny dla
+// limitera i jego obejscia. W czasie pracy przelaczamy tylko pare Nx2.
+static constexpr float BT_LINE_LIMITER_PREGAIN = 0.688f;
 static const uint16_t PARAM_BT_LIMITER_GAIN_L = MOD_GAIN1_3_ALG0_TARGET_ADDR;
 static const uint16_t PARAM_BT_LIMITER_GAIN_R = MOD_GAIN1_4_ALG0_TARGET_ADDR;
-
-// ===== KOMPENSACJA POZIOMU LIMITERA LINE =====
-// LINE limiter korzysta z blokow Gain1_7 / Gain1_8.
-// Adresy TARGET wg eksportu SigmaStudio:
-// Startowo przyjmujemy te same wartosci kompensacji co dla BT,
-// bo w eksporcie SigmaStudio oba bloki LINE maja wartosc ok. 0.32.
-static const float LINE_LIMITER_COMP_OFF = 0.321f;
-static const float LINE_LIMITER_COMP_ON  = 0.688f;
 static const uint16_t PARAM_LINE_LIMITER_GAIN_L = MOD_GAIN1_7_ALG0_TARGET_ADDR;
 static const uint16_t PARAM_LINE_LIMITER_GAIN_R = MOD_GAIN1_8_ALG0_TARGET_ADDR;
 
@@ -612,7 +598,15 @@ static const float START_GEN440_DB      = -100.0f;
 static const uint32_t MIXER_STATE_SCHEMA_VERSION = 2602;
 static const bool LOAD_LAST_STATE_ON_BOOT = false;
 
-static bool gVerbose = true;
+// V40 M1. Po resecie zawsze tryb muzyczny. Ustawien diagnostyki nie zapisujemy w NVS.
+// MONITOR steruje logami miksera i pomiarami. VERBOSE moze ograniczyc szczegoly zapisu.
+static bool gMonitorEnabled = false;
+static bool gVerbose = false;
+
+bool mixerMonitorEnabled() {
+  return gMonitorEnabled;
+}
+
 static Preferences gPrefs;
 static float gCurrentMasterDb        = START_MASTER_DB;
 static float gCurrentBluetoothDb     = START_BT_GAIN_DB;
@@ -638,7 +632,7 @@ static bool gCurrentBluetoothLimiter = true;
 static bool gCurrentLineLimiter = true;
 static bool gCurrentSumLimiter = true;
 static bool gCurrentAuxEq20 = false;
-static bool gCurrentSumEq20 = false;
+static bool gCurrentSumEq20 = false;  // flaga OFF z DUE: false = EQ20 ON
 static bool gCurrentMicDoubler = false;
 static float gCurrentMicDoublerStrengthDb = -36.0f; // wartosc startowa Gain_6 w XLR_h
 
@@ -803,8 +797,10 @@ void saveCurrentMixerState() {
   gPrefs.putUInt("schema",  MIXER_STATE_SCHEMA_VERSION);
   gPrefs.putBool("saved",   true);
 
-  Serial.printf("[STATE] Zapisano ostatni stan do NVS (schema=%lu)\n",
-                (unsigned long)MIXER_STATE_SCHEMA_VERSION);
+  if (mixerMonitorEnabled()) {
+    Serial.printf("[STATE] Zapisano ostatni stan do NVS (schema=%lu)\n",
+                  (unsigned long)MIXER_STATE_SCHEMA_VERSION);
+  }
 }
 
 static bool writeLinear824(uint16_t addr, float linear, const char* label) {
@@ -883,97 +879,6 @@ static bool writeNx2PairState(uint16_t blockAddr,
   bool ok = true;
   ok = writeLinear824(vol00Addr, vol00, label) && ok;
   ok = writeLinear824(vol01Addr, vol01, label) && ok;
-  return ok;
-}
-
-static bool updateSumaPreGainCompensation() {
-  // Jeden fizyczny zestaw gainow steruje dwoma korektami:
-  // 1) korekta poziomu przy przelaczaniu SUM EQ20,
-  // 2) korekta poziomu przy przelaczaniu limitera SUMA.
-  //
-  // UWAGA: zostawiamy logike EQ20 z poprzedniej dzialajacej wersji v5,
-  // bo pomiarowo zostala potwierdzona jako dobra.
-  const float eq20Part = gCurrentSumEq20 ? EQ20_HEADROOM_GAIN_OFF : EQ20_HEADROOM_GAIN_ON;
-
-  // Nowa korekta limitera SUMA:
-  // z pomiarow limiter ON daje ok. 0.54 poziomu OFF, wiec dla ON podnosimy gain ok. 1.84x.
-  const float limiterPart = gCurrentSumLimiter ? SUM_LIMITER_COMP_ON : SUM_LIMITER_COMP_OFF;
-
-  const float gain = eq20Part * limiterPart;
-
-  if (gVerbose) {
-    Serial.printf("[SUM PREGAIN COMP] AUX_EQ20=%d SUM_EQ20=%d SUM_LIMITER=%d -> eq20=%.2f limiter=%.2f gain=%.3f\n",
-                  gCurrentAuxEq20 ? 1 : 0,
-                  gCurrentSumEq20 ? 1 : 0,
-                  gCurrentSumLimiter ? 1 : 0,
-                  eq20Part,
-                  limiterPart,
-                  gain);
-  }
-
-  bool ok = true;
-  ok = writeLinear824(PARAM_SUM_PREGAIN_L, gain, "SUM_PREGAIN_L_GAIN1_9") && ok;
-  ok = writeLinear824(PARAM_SUM_PREGAIN_R, gain, "SUM_PREGAIN_R_GAIN1_11") && ok;
-  return ok;
-}
-
-static bool updateBluetoothLimiterCompensation() {
-
- const float gain = gCurrentBluetoothLimiter
-                 ? BT_LIMITER_COMP_ON
-                 : BT_LIMITER_COMP_OFF;
-
-  Serial.println("====================================");
-  Serial.println("[BT LIMITER COMP]");
-  Serial.print("Limiter state: ");
-  Serial.println(gCurrentBluetoothLimiter ? "ON" : "OFF");
-
-  Serial.print("Writing gain: ");
-  Serial.println(gain, 3);
-
-  bool ok = true;
-
-  Serial.printf("Write Gain1_3 -> 0x%04X\n", (unsigned)PARAM_BT_LIMITER_GAIN_L);
-  ok = writeLinear824(PARAM_BT_LIMITER_GAIN_L, gain, "BT_LIMITER_GAIN1_3") && ok;
-
-  Serial.printf("Write Gain1_4 -> 0x%04X\n", (unsigned)PARAM_BT_LIMITER_GAIN_R);
-  ok = writeLinear824(PARAM_BT_LIMITER_GAIN_R, gain, "BT_LIMITER_GAIN1_4") && ok;
-
-  Serial.print("Result: ");
-  Serial.println(ok ? "OK" : "FAIL");
-
-  Serial.println("====================================");
-
-  return ok;
-}
-
-
-static bool updateLineLimiterCompensation() {
-  const float gain = gCurrentLineLimiter
-                   ? LINE_LIMITER_COMP_ON
-                   : LINE_LIMITER_COMP_OFF;
-
-  Serial.println("====================================");
-  Serial.println("[LINE LIMITER COMP]");
-  Serial.print("Limiter state: ");
-  Serial.println(gCurrentLineLimiter ? "ON" : "OFF");
-
-  Serial.print("Writing gain: ");
-  Serial.println(gain, 3);
-
-  bool ok = true;
-
-  Serial.printf("Write Gain1_7 -> 0x%04X\n", (unsigned)PARAM_LINE_LIMITER_GAIN_L);
-  ok = writeLinear824(PARAM_LINE_LIMITER_GAIN_L, gain, "LINE_LIMITER_GAIN1_7") && ok;
-
-  Serial.printf("Write Gain1_8 -> 0x%04X\n", (unsigned)PARAM_LINE_LIMITER_GAIN_R);
-  ok = writeLinear824(PARAM_LINE_LIMITER_GAIN_R, gain, "LINE_LIMITER_GAIN1_8") && ok;
-
-  Serial.print("Result: ");
-  Serial.println(ok ? "OK" : "FAIL");
-
-  Serial.println("====================================");
-
   return ok;
 }
 
@@ -1852,7 +1757,7 @@ bool setMasterDbFromDue(float db) {
     return false;
   }
   gCurrentMasterDb = db;
-  Serial.printf("[ESP32] MASTER z DUE ustawiony na %.1f dB\n", db);
+  if (gMonitorEnabled) Serial.printf("[ESP32] MASTER z DUE ustawiony na %.1f dB\n", db);
   return true;
 }
 
@@ -1867,7 +1772,7 @@ bool setMicGainDbFromDue(float db) {
     return false;
   }
   gCurrentMicGainDb = db;
-  Serial.printf("[ESP32] MIC GAIN z DUE ustawiony na %.1f dB\n", db);
+  if (gMonitorEnabled) Serial.printf("[ESP32] MIC GAIN z DUE ustawiony na %.1f dB\n", db);
   return true;
 }
 
@@ -1886,7 +1791,7 @@ bool setBluetoothDbFromDue(float db) {
     return false;
   }
   gCurrentBluetoothDb = db;
-  Serial.printf("[ESP32] BLUETOOTH z DUE ustawiony na %.1f dB\n", db);
+  if (gMonitorEnabled) Serial.printf("[ESP32] BLUETOOTH z DUE ustawiony na %.1f dB\n", db);
   return true;
 }
 
@@ -1990,7 +1895,7 @@ static bool settingSineWritePhase(unsigned long degrees) {
  const bool accepted=sigma_write_block(SAFELOAD_NUM_ADDR,count,4);
  delayMicroseconds(800);
  // The accumulator advances even with Gain=0. Equality readback is invalid.
- Serial.printf("[SINE] phase=%lu SafeLoad pair=%s (running accumulator)\n",degrees,accepted?"ACCEPTED":"FAIL");
+ if (!accepted || gMonitorEnabled) Serial.printf("[SINE] phase=%lu SafeLoad pair=%s (running accumulator)\n",degrees,accepted?"ACCEPTED":"FAIL");
  return accepted;
 }
 bool getSettingSineForDue(unsigned long v[4]) {
@@ -2026,7 +1931,7 @@ bool setSettingSineFromDue(const unsigned long v[4]) {
    if(!settingSineWritePhase(settingSinePhaseDegrees))restored=false;
    if(restored)settingGenWriteWord(gainAddr,oldGain,true);
  }
- Serial.printf("[SINE] SET Hz=%lu phase=%lu gainBias=%lu result=%s\n",v[0],v[1],v[2],ok?"OK":"FAIL");
+ if (!ok || gMonitorEnabled) Serial.printf("[SINE] SET Hz=%lu phase=%lu gainBias=%lu result=%s\n",v[0],v[1],v[2],ok?"OK":"FAIL");
  return ok;
 }
 
@@ -2137,7 +2042,7 @@ bool setLineGainForSourceFromDue(bool digital,float db) {
   }
   gLineGainMemoryDb[idx]=db;
   gCurrentLineGainDb=db;
-  Serial.printf("[LINE GAIN] %s=%.2f dB | AN=%.2f DI=%.2f\n",digital?"DI":"AN",db,gLineGainMemoryDb[0],gLineGainMemoryDb[1]);
+  if (gMonitorEnabled) Serial.printf("[LINE GAIN] %s=%.2f dB | AN=%.2f DI=%.2f\n",digital?"DI":"AN",db,gLineGainMemoryDb[0],gLineGainMemoryDb[1]);
   return true;
 }
 bool setLineGainDbFromDue(float db) {
@@ -2163,7 +2068,7 @@ bool setLineDigitalFromDue(bool digital) {
   }
   if(ok) {
     gCurrentLineGainDb=gLineGainMemoryDb[digital?1:0];
-    Serial.printf("[LINE SOURCE] %s | Gain=%.2f dB\n",digital?"DI":"AN",gCurrentLineGainDb);
+    if (gMonitorEnabled) Serial.printf("[LINE SOURCE] %s | Gain=%.2f dB\n",digital?"DI":"AN",gCurrentLineGainDb);
     return true;
   }
   // Transaction failed: return to old source with old gain, while muted.
@@ -2229,6 +2134,160 @@ bool getLineSwitchForDue() { return gCurrentLineSwitch; }
 bool getAuxSwitchForDue() { return gCurrentAuxSwitch; }
 bool getSumSwitchForDue() { return gCurrentSumSwitch; }
 
+// AG 4Mix V39, test L1. Diagnostyka tylko do odczytu, bez zmian nastaw.
+// Dotyczy eksportu Mixer Analog/Digital Mic 02 XLR, nie mapy programu Tuning.
+// ADI Standard Compressor Meter, Sigma300, s. 10-11: po 53 punktach
+// X, X_lo, Y, Compression. Nie ma dla nich symboli w pliku PARAM.
+// Interpretacja ostatniego slowa wymaga sprawdzenia na dzialajacym DSP.
+// Gain bloku jest aktualizowany takze przy bypassie, wiec sprawdzamy mux.
+static const uint16_t l1LastBt = MOD_COMPRESSOR2_3_ALG0_STDRMSCOMPRESSOREXPGAINALGS3003POINTS52_ADDR;
+static const uint16_t l1LastLn = MOD_COMPRESSOR2_4_ALG0_STDRMSCOMPRESSOREXPGAINALGS3004POINTS52_ADDR;
+static const uint16_t l1LastSm = MOD_COMPRESSOR2_5_ALG0_STDRMSCOMPRESSOREXPGAINALGS3005POINTS52_ADDR;
+static_assert(l1LastBt == 188 && l1LastLn == 250 && l1LastSm == 820,
+              "L1: zweryfikuj adresy miernikow po zmianie projektu SigmaStudio");
+// L2A. Pierwsze trzy wskazania jak w L2. Dodano odczyt AUX z pary
+// ReadBack11_6 i ReadBack11_7, uzywanej tez przez esp32_due_link.cpp.
+// W kazdej parze kolejnosc w pamieci to R, L (wg oznaczen GUI DUE).
+static constexpr uint32_t L2A_TRACE_MS = 30000U;
+static constexpr uint16_t l1Vu[4] = {
+  MOD_READBACK9_2_READBACKALGNEWSIGMA30011VALUE_ADDR,
+  MOD_READBACK9_3_READBACKALGNEWSIGMA30013VALUE_ADDR,
+  MOD_READBACK9_4_READBACKALGNEWSIGMA3002VALUE_ADDR,
+  MOD_READBACK11_6_READBACKALGNEWSIGMA3006VALUE_ADDR
+};
+static_assert(l1Vu[3] == 836 &&
+              MOD_READBACK11_7_READBACKALGNEWSIGMA3008VALUE_ADDR == l1Vu[3]+1,
+              "L2A: zweryfikuj adresy miernikow AUX w eksporcie");
+static_assert(MOD_READBACK11_3_READBACKALGNEWSIGMA3004VALUE_ADDR == l1Vu[0]+1 &&
+              MOD_READBACK11_4_READBACKALGNEWSIGMA30012VALUE_ADDR == l1Vu[1]+1 &&
+              MOD_READBACK11_5_READBACKALGNEWSIGMA3001VALUE_ADDR == l1Vu[2]+1,
+              "L1: wymagane kolejne adresy miernikow stereo");
+static const uint16_t l1GainMeter[3] = {l1LastBt+4, l1LastLn+4, l1LastSm+4};
+static const uint16_t l1Times[3] = {
+  MOD_COMPRESSOR2_3_ALG0_STDRMSCOMPRESSOREXPGAINALGS3003TC_ADDR,
+  MOD_COMPRESSOR2_4_ALG0_STDRMSCOMPRESSOREXPGAINALGS3004TC_ADDR,
+  MOD_COMPRESSOR2_5_ALG0_STDRMSCOMPRESSOREXPGAINALGS3005TC_ADDR
+};
+static const uint16_t l1Mux[3]={PARAM_BT_LIMITER_VOL00,PARAM_LINE_LIMITER_VOL00,PARAM_SUM_LIMITER_VOL00};
+static const uint16_t l1GainL[3]={PARAM_BT_LIMITER_GAIN_L,PARAM_LINE_LIMITER_GAIN_L,PARAM_SUM_PREGAIN_L};
+static const uint16_t l1GainR[3]={PARAM_BT_LIMITER_GAIN_R,PARAM_LINE_LIMITER_GAIN_R,PARAM_SUM_PREGAIN_R};
+static const char* const l1Names[3]={"BT","LINE","SUM"};
+// Wylaczenie przerywa trwajaca serie i blokuje kolejne pomiary PRE/POST/CFG.
+static bool l1Active=false;
+static uint32_t l1Start=0, l1Last=0, l1Id=0;
+static uint8_t l1StateRow=0;
+
+static uint32_t l1Word(const uint8_t* b){
+  return (uint32_t(b[0])<<24)|(uint32_t(b[1])<<16)|(uint32_t(b[2])<<8)|b[3];
+}
+static float l1Value(const uint8_t* b){
+  return (int32_t)l1Word(b)/16777216.0f;
+}
+static float l1Db(float x){
+  return x>0.000001f ? 20.0f*log10f(x) : -120.0f;
+}
+
+// VU to poziomy wzgledne (glosniejszy z kanalow stereo) przed
+// dodatkowym wygladzaniem w GUI. Wartosci nie sa pomiarem SPL ani RMS.
+// C = liniowe wspolczynniki bloku. Na bledzie magistrali wypisz nan.
+static bool l1Sample(const char* phase) {
+  if(!dspProgramIsMixerActive())return false;
+  float left[4]={NAN,NAN,NAN,NAN}, right[4]={NAN,NAN,NAN,NAN};
+  float vu[4]={NAN,NAN,NAN,NAN}, c[3]={NAN,NAN,NAN};
+  const unsigned long t=(uint32_t)(millis()-l1Start);
+  uint8_t b[8];
+  bool ok=true;
+  for(unsigned i=0;i<3 && ok;++i) {
+    ok=i2cReadN(l1GainMeter[i],b,4);
+    if(ok)c[i]=l1Value(b);
+  }
+  for(unsigned i=0;i<4 && ok;++i) {
+    ok=i2cReadN(l1Vu[i],b,8);
+    if(ok){
+      right[i]=l1Db(fabsf(l1Value(b)));
+      left[i]=l1Db(fabsf(l1Value(b+4)));
+      vu[i]=fmaxf(left[i],right[i]);
+    }
+  }
+  // Zachowaj pola ON/C/VU z L2. AUX osobno, pary L/R w dB wg GUI.
+  // Odczyty sa sekwencyjne. Dane miernikow nie zawieraja fazy ani napiecia RMS.
+  Serial.printf("[LIM] #%lu %s %lums ON=%d%d%d C=%.5f/%.5f/%.5f VU=%.1f/%.1f/%.1f"
+                " AUX=%.1f SUM_LR=%.1f/%.1f AUX_LR=%.1f/%.1f BT_LR=%.1f/%.1f LINE_LR=%.1f/%.1f%s\n",
+    (unsigned long)l1Id,phase,t,(int)gCurrentBluetoothLimiter,(int)gCurrentLineLimiter,
+    (int)gCurrentSumLimiter,c[0],c[1],c[2],vu[0],vu[1],vu[2],
+    vu[3],left[2],right[2],left[3],right[3],left[0],right[0],left[1],right[1],ok?"":" I2C_ERR");
+  return ok;
+}
+
+// Jeden zestaw danych konfiguracyjnych w kolejnych trzech cyklach.
+static bool l1State(unsigned i){
+  uint8_t mux[8],left[4],right[4],times[16];
+  if(i>=3 || !dspProgramIsMixerActive())return false;
+  if(!i2cReadN(l1Mux[i],mux,8) || !i2cReadN(l1GainL[i],left,4) ||
+     !i2cReadN(l1GainR[i],right,4) || !i2cReadN(l1Times[i],times,16)){
+    Serial.printf("[LIM] CFG %s I2C_ERR\n",l1Names[i]);
+    return false;
+  }
+  const double tc=l1Value(times), decay=l1Value(times+8);
+  const double attack=tc>0 ? 2000.0/(48000.0*log1p(tc)) : NAN;
+  const double hold=l1Word(times+4)/48.0;
+  const double release=decay>0 ? 20000.0/(decay*log(10.0)*96.0*48000.0) : NAN;
+  Serial.printf("[LIM] CFG %s MUX=%.3f/%.3f PRE=%.3f/%.3f AHRms=%.1f/%.1f/%.1f ATT=%.4f\n",
+    l1Names[i],l1Value(mux),l1Value(mux+4),l1Value(left),l1Value(right),
+    attack,hold,release,l1Value(times+12));
+  return true;
+}
+
+static void printMonitorStatus() {
+  if (!gMonitorEnabled) {
+    Serial.println("[CFG] MONITOR 0 - MUZYKA | VERBOSE=0");
+  } else {
+    Serial.printf("[CFG] MONITOR 1 - DIAGNOSTYKA | VERBOSE=%d | %s, %lu s po przelaczeniu limitera BT/LINE/SUMA\n",
+                  (int)gVerbose, l1Active ? "pomiar" : "oczekiwanie", (unsigned long)(L2A_TRACE_MS / 1000U));
+  }
+}
+
+static void setMonitorEnabled(bool enabled) {
+  gMonitorEnabled = enabled;
+  gVerbose = enabled;
+  if (!enabled) l1Active = false;
+  printMonitorStatus();
+}
+
+static void l1Begin(const char* name,bool on) {
+  l1Active=false;
+  if(!gMonitorEnabled || !dspProgramIsMixerActive())return; // bez odczytu PRE przy MONITOR 0
+  ++l1Id;
+  Serial.printf("[LIM] #%lu %s -> %d t=%lu order=BT/LINE/SUM SW=%d%d%d GAIN=%.1f/%.1f FADER=%.1f/%.1f/%.1f\n",
+    (unsigned long)l1Id,name,(int)on,(unsigned long)millis(),
+    (int)gCurrentBluetoothSwitch,(int)gCurrentLineSwitch,(int)gCurrentSumSwitch,
+    gCurrentBluetoothDb,gCurrentLineGainDb,gCurrentBluetoothFaderDb,gCurrentLineFaderDb,gCurrentMasterDb);
+  Serial.printf("[L2A] AUX_SW=%d AUX_FADER=%.1f dB SUM_EQ20_OFF=%d AUX_EQ20_OFF=%d duration=%lu ms\n",
+    (int)gCurrentAuxSwitch,gCurrentAuxFaderDb,(int)gCurrentSumEq20,(int)gCurrentAuxEq20,
+    (unsigned long)L2A_TRACE_MS);
+  l1Start=millis();
+  l1StateRow=0;
+  l1Active=l1Sample("PRE");
+  l1Start=millis();
+  l1Last=l1Start-100U;
+}
+static void l1Poll(){
+  if(!gMonitorEnabled || !l1Active)return;
+  if(!dspProgramIsMixerActive()){l1Active=false; return;}
+  const uint32_t now=millis();
+  if((uint32_t)(now-l1Last)<100U)return;
+  l1Last=now;
+  if(!l1Sample("POST") || (l1StateRow<3 && !l1State(l1StateRow++))){
+    l1Active=false;
+    Serial.println("[LIM] STOP I2C_ERR");
+    return;
+  }
+  if((uint32_t)(now-l1Start)>=L2A_TRACE_MS){
+    Serial.printf("[LIM] #%lu END\n",(unsigned long)l1Id);
+    l1Active=false;
+  }
+}
+
 bool setMicLimiterFromDue(bool on) {
   if (!writeNx2PairState(PARAM_MIC_LIMITER_BLOCK,
                          PARAM_MIC_LIMITER_VOL00,
@@ -2239,43 +2298,96 @@ bool setMicLimiterFromDue(bool on) {
   return true;
 }
 
-bool setBluetoothLimiterFromDue(bool on) {
-  if (!writeNx2PairState(PARAM_BT_LIMITER_BLOCK,
-                         PARAM_BT_LIMITER_VOL00,
-                         PARAM_BT_LIMITER_VOL01,
-                         !on,   // limiter w SigmaStudio ma odwrotny tor: ON w GUI = drugi stan Nx2
-                         "BT_LIMITER")) return false;
-
-  gCurrentBluetoothLimiter = on;
-
-  if (!updateBluetoothLimiterCompensation()) return false;
-
+// L2. Inicjalizacja po kazdym zaladowaniu programu miksera (takze po TUNING).
+// Wzmacniacz jest wtedy wyciszony. Potwierdzamy wszystkie cztery cele w DSP.
+static bool initBtLinePreGain() {
+  const uint16_t targets[] = {PARAM_BT_LIMITER_GAIN_L, PARAM_BT_LIMITER_GAIN_R,
+                              PARAM_LINE_LIMITER_GAIN_L, PARAM_LINE_LIMITER_GAIN_R};
+  const uint32_t word = floatToFix824(BT_LINE_LIMITER_PREGAIN);
+  for (uint16_t addr : targets) {
+    if (!settingGenWriteWord(addr, word, false)) {
+      sigmaLoadRememberFailure(addr, 4, "BT_LINE_PREGAIN");
+      Serial.printf("[L2] PRE error @0x%04X\n", (unsigned)addr);
+      return false;
+    }
+  }
+  Serial.printf("[L2] BT/LINE PRE=%.3f ON=OFF OK\n", BT_LINE_LIMITER_PREGAIN);
   return true;
+}
+
+// Przy sprzetowym MUTE, tylko po zaladowaniu programu MIXER (start lub powrot z TUNING).
+// Oba cele musza przejsc weryfikacje, zanim wzmacniacz zostanie odblokowany.
+static bool initSumPreGain() {
+  const uint16_t targets[] = {PARAM_SUM_PREGAIN_L, PARAM_SUM_PREGAIN_R};
+  const uint32_t word = floatToFix824(SUM_FIXED_PREGAIN);
+  for (uint16_t addr : targets) {
+    if (!settingGenWriteWord(addr, word, false)) {
+      sigmaLoadRememberFailure(addr, 4, "SUM_PREGAIN");
+      Serial.printf("[V40 M2] SUM PRE error @%u\n", (unsigned)addr);
+      return false;
+    }
+  }
+  Serial.printf("[V40 M2] SUM L/R PRE=%.4f EQ20 ON=OFF OK\n", SUM_FIXED_PREGAIN);
+  return true;
+}
+
+static_assert(PARAM_BT_LIMITER_VOL01 == PARAM_BT_LIMITER_VOL00 + 1 &&
+              PARAM_LINE_LIMITER_VOL01 == PARAM_LINE_LIMITER_VOL00 + 1 &&
+              PARAM_SUM_LIMITER_VOL01 == PARAM_SUM_LIMITER_VOL00 + 1 &&
+              PARAM_SUM_EQ20_VOL01 == PARAM_SUM_EQ20_VOL00 + 1,
+              "V40: sprawdz kolejnosc VOL00/VOL01 w SigmaStudio");
+
+// VOL00 = (1,0), VOL01 = (0,1). Jeden SafeLoad dla obu wag, bez przerwy
+// 10 ms w stanie (0,0) lub (1,1) pomiedzy osobnymi zapisami VOL00 i VOL01.
+static bool writeMixerPairSafeLoad(uint16_t base, bool selectVol00) {
+  uint8_t data[8] = {}, address[4], actual[8];
+  data[selectVol00 ? 0 : 4] = 1;  // 1.0 w formacie 8.24, big endian
+  addrToBytesBE(base, address);
+  const uint8_t count[4] = {0, 0, 0, 2};
+  if (!sigma_write_block(MOD_SAFELOADMODULE_DATA_SAFELOAD0_ADDR, data, sizeof(data)) ||
+      !sigma_write_block(MOD_SAFELOADMODULE_ADDRESS_SAFELOAD_ADDR, address, 4)) return false;
+  const bool sent = sigma_write_block(SAFELOAD_NUM_ADDR, count, 4);
+  delayMicroseconds(2000);  // DSP mogl odebrac trigger nawet przy bledzie I2C
+  if (!sent) return false;
+  for (unsigned attempt = 0; attempt < 3; ++attempt) {
+    if (i2cReadN(base, actual, sizeof(actual)) && !memcmp(data, actual, sizeof(data))) return true;
+    delayMicroseconds(200);
+  }
+  return false;
+}
+
+static bool applyMixerPair(const char* name, uint16_t base, bool selectVol00,
+                           bool previousVol00, const char* failureReason) {
+  if (writeMixerPairSafeLoad(base, selectVol00)) return true;
+
+  sigmaLoadRememberFailure(base, 8, failureReason);
+  Serial.printf("[V40] %s MUX error @0x%04X\n", name, (unsigned)base);
+  // Przy bledzie odczytu DSP mogl juz zmienic tor. W trakcie pracy
+  // sprobuj przywrocic ostatnia potwierdzona pare, nadal przez SafeLoad.
+  if (dspProgramIsMixerActive() && !writeMixerPairSafeLoad(base, previousVol00)) {
+    Serial.printf("[V40] %s MUX restore failed\n", name);
+  }
+  return false;
+}
+
+static bool switchMixerLimiter(const char* name, uint16_t base, bool on, bool& current) {
+  l1Begin(name, on);
+  if (!applyMixerPair(name, base, on, current, "MIXER_LIMITER_PAIR")) return false;
+  current = on;
+  return true;
+}
+
+bool setBluetoothLimiterFromDue(bool on) {
+  return switchMixerLimiter("BT", PARAM_BT_LIMITER_VOL00, on, gCurrentBluetoothLimiter);
 }
 
 bool setLineLimiterFromDue(bool on) {
-  if (!writeNx2PairState(PARAM_LINE_LIMITER_BLOCK,
-                         PARAM_LINE_LIMITER_VOL00,
-                         PARAM_LINE_LIMITER_VOL01,
-                         !on,   // limiter w SigmaStudio ma odwrotny tor: ON w GUI = drugi stan Nx2
-                         "LINE_LIMITER")) return false;
-
-  gCurrentLineLimiter = on;
-
-  if (!updateLineLimiterCompensation()) return false;
-
-  return true;
+  return switchMixerLimiter("LINE", PARAM_LINE_LIMITER_VOL00, on, gCurrentLineLimiter);
 }
 
 bool setSumLimiterFromDue(bool on) {
-  if (!writeNx2PairState(PARAM_SUM_LIMITER_BLOCK,
-                         PARAM_SUM_LIMITER_VOL00,
-                         PARAM_SUM_LIMITER_VOL01,
-                         !on,   // limiter w SigmaStudio ma odwrotny tor: ON w GUI = drugi stan Nx2
-                         "SUM_LIMITER")) return false;
-  gCurrentSumLimiter = on;
-  if (!updateSumaPreGainCompensation()) return false;
-  return true;
+  // Zmiana limitera nie zapisuje Gain1_9 / Gain1_11 ani parametrow AUX.
+  return switchMixerLimiter("SUM", PARAM_SUM_LIMITER_VOL00, on, gCurrentSumLimiter);
 }
 
 bool setAuxEq20FromDue(bool on) {
@@ -2290,16 +2402,12 @@ bool setAuxEq20FromDue(bool on) {
   return true;
 }
 
-bool setSumEq20FromDue(bool on) {
-  if (!writeNx2PairState(PARAM_SUM_EQ20_BLOCK,
-                         PARAM_SUM_EQ20_VOL00,
-                         PARAM_SUM_EQ20_VOL01,
-                         on,
-                         "SUM_EQ20")) return false;
-
-  gCurrentSumEq20 = on;
-  if (!updateSumaPreGainCompensation()) return false;
-
+bool setSumEq20FromDue(bool eqOff) {
+  // DUE przesyla flage OFF. 0 = EQ20 (1,0), 1 = obejscie (0,1).
+  // Zmiana toru bez zapisow do Gain1_9 / Gain1_11, pasm EQ, limitera i AUX.
+  if (!applyMixerPair("SUM EQ20", PARAM_SUM_EQ20_VOL00, !eqOff,
+                      !gCurrentSumEq20, "SUM_EQ20_PAIR")) return false;
+  gCurrentSumEq20 = eqOff;
   return true;
 }
 
@@ -2386,12 +2494,29 @@ static void setStartLevels() {
   applyMixerState(startState, "stale ustawienia startowe");
 }
 
+// Wykonujemy po kazdym zaladowaniu programu MIXER, przy sprzetowym MUTE.
+// Eksport MIXER ustawia cel Gain1_14 na 0. Unity to 1.0 w formacie 8.24.
+// settingGenWriteWord sprawdza cel w DSP. Przy bledzie dziala mechanizm
+// powtorzenia calego ladowania, a po wyczerpaniu prob pozostaje MUTE.
+static bool initMixerGain14() {
+  if (!settingGenWriteWord(PARAM_MIXER_GAIN1_14, floatToFix824(1.0f), false)) {
+    sigmaLoadRememberFailure(PARAM_MIXER_GAIN1_14, 4, "MIXER_GAIN1_14");
+    Serial.printf("[V40] Gain1_14 @%u ERROR\n", (unsigned)PARAM_MIXER_GAIN1_14);
+    return false;
+  }
+  Serial.printf("[V40] Gain1_14 @%u = 1.000 OK\n", (unsigned)PARAM_MIXER_GAIN1_14);
+  return true;
+}
+
 static void applyMixerPostLoadDefaults() {
   if(!resetSettingGeneratorsAfterLoad()) {
     sigmaLoadRememberFailure(settingGenAddr[0],4,"SETTING generator mute verification");
     Serial.println("[SETTING] Generator mute verification failed");
     return;
   }
+  if (!initBtLinePreGain()) return;
+  if (!initSumPreGain()) return;
+  if (!initMixerGain14()) return;
   setStartLevels();
 
   // default_download_IC_1() laduje wszystkie filtry Miksera bezposrednio
@@ -2884,13 +3009,18 @@ static String lineBuf;
 
 static void printHelp() {
   Serial.println();
-  Serial.println("=== ADAU1452 step7 diagnostyka ===");
+  Serial.println("=== AG-4Mix V40 M2 | ADAU1452 ===");
   Serial.println("H              - pomoc");
   Serial.println("R              - odczyt MASTER/G1/G2/G3 (hex + float)");
   Serial.println("RB             - odczyt CH1/CH2/CH3");
   Serial.println("RBALL          - odczyt wszystkich znanych ReadBack z projektu");
   Serial.println("DUMP <addr>    - odczyt 4 bajtow z dowolnego adresu");
-  Serial.println("VERBOSE 0/1    - szczegolowy log zapisu OFF/ON");
+  Serial.println("MONITOR 0      - MUZYKA (domyslnie), bez pomiarow diagnostycznych i logow DUE/DSP");
+  Serial.println("MONITOR 1      - DIAGNOSTYKA, logi DUE, VERBOSE 1 i pomiary BT/LINE/SUMA/AUX");
+  Serial.println("                 przez 30 s po zmianie limitera BT, LINE lub SUMY");
+  Serial.println("VERBOSE 0/1    - szczegoly zapisu DSP OFF/ON w trybie MONITOR 1");
+  Serial.println("MONITOR        - pokaz stan monitorowania");
+  printMonitorStatus();
   Serial.println("AMP_MUTE       - sprzetowe wyciszenie wzmacniacza przez RESET");
   Serial.println("AMP_UNMUTE     - zwolnienie RESET wzmacniacza");
   Serial.println("AMP_STATE      - pokazuje zadany stan GPIO26 / MUTE");
@@ -2953,6 +3083,7 @@ static void handleCommand(const String& raw) {
   up.toUpperCase();
 
   if (up == "H" || up == "HELP" || up == "?") { printHelp(); return; }
+  if (up == "MONITOR") { printMonitorStatus(); return; }
   if (up == "R") {
     dumpParamFull(PARAM_MASTER, "MASTER");
     dumpParamFull(PARAM_GAIN_1, "G1");
@@ -3003,6 +3134,7 @@ static void handleCommand(const String& raw) {
   }
   if (up == "STATE") {
     printCurrentStateSummary("Stan biezacy");
+    printMonitorStatus();
     Serial.printf("[STATE] SWITCH: MIC=%d BT=%d LINE=%d AUX=%d SUM=%d | LIMITER: MIC=%d BT=%d LINE=%d SUM=%d\n",
                   gCurrentMicSwitch ? 1 : 0,
                   gCurrentBluetoothSwitch ? 1 : 0,
@@ -3017,6 +3149,7 @@ static void handleCommand(const String& raw) {
   }
   if (up == "SAVE") {
     saveCurrentMixerState();
+    if (!gMonitorEnabled) Serial.println("[OK] SAVE");
     return;
   }
 
@@ -3070,8 +3203,25 @@ static void handleCommand(const String& raw) {
     return;
   }
 
+  if (cmd == "MONITOR") {
+    if (arg == "0" || arg == "1") {
+      setMonitorEnabled(arg == "1");
+    } else {
+      Serial.println("[ERR] MONITOR 0 lub MONITOR 1. Stan bez zmian.");
+    }
+    return;
+  }
+
   if (cmd == "VERBOSE") {
-    gVerbose = (arg.toInt() != 0);
+    if (arg != "0" && arg != "1") {
+      Serial.println("[ERR] VERBOSE 0 lub VERBOSE 1. Stan bez zmian.");
+      return;
+    }
+    if (arg == "1" && !gMonitorEnabled) {
+      Serial.println("[CFG] MUZYKA - najpierw wlacz MONITOR 1. Stan bez zmian.");
+      return;
+    }
+    gVerbose = (arg == "1");
     Serial.printf("[CFG] VERBOSE=%s\n", gVerbose ? "ON" : "OFF");
     return;
   }
@@ -3103,6 +3253,7 @@ static void handleCommand(const String& raw) {
   }
 
   if (!ok) Serial.println("[ERR] Zapis nie powiodl sie (I2C).");
+  else if (!gVerbose) Serial.printf("[OK] %s\n", cmd.c_str());
 }
 
 static bool lastCH1 = true;
@@ -3209,11 +3360,13 @@ static void pollTuningMicSignalStatus()
       lastTuningMicInside = readbackIsOne;
       lastTuningMicInsideValid = true;
 
-      Serial.printf("[TUNING IN] ReadBack4_2 / Mic Inside: rb=%d addr=%u (0x%04X) value=%.6f\n",
-                    readbackIsOne ? 1 : 0,
-                    (unsigned)RB_TUNING_MIC_INSIDE_ADDR,
-                    (unsigned)RB_TUNING_MIC_INSIDE_ADDR,
-                    v);
+      if (gMonitorEnabled) {
+        Serial.printf("[TUNING IN] ReadBack4_2 / Mic Inside: rb=%d addr=%u (0x%04X) value=%.6f\n",
+                      readbackIsOne ? 1 : 0,
+                      (unsigned)RB_TUNING_MIC_INSIDE_ADDR,
+                      (unsigned)RB_TUNING_MIC_INSIDE_ADDR,
+                      v);
+      }
     }
 
     if (stateChanged ||
@@ -3241,11 +3394,13 @@ static void pollTuningMicSignalStatus()
       lastTuningMicOutside = readbackIsOne;
       lastTuningMicOutsideValid = true;
 
-      Serial.printf("[TUNING OUT] ReadBack4 / Mic Outside: rb=%d addr=%u (0x%04X) value=%.6f\n",
-                    readbackIsOne ? 1 : 0,
-                    (unsigned)RB_TUNING_MIC_OUTSIDE_ADDR,
-                    (unsigned)RB_TUNING_MIC_OUTSIDE_ADDR,
-                    v);
+      if (gMonitorEnabled) {
+        Serial.printf("[TUNING OUT] ReadBack4 / Mic Outside: rb=%d addr=%u (0x%04X) value=%.6f\n",
+                      readbackIsOne ? 1 : 0,
+                      (unsigned)RB_TUNING_MIC_OUTSIDE_ADDR,
+                      (unsigned)RB_TUNING_MIC_OUTSIDE_ADDR,
+                      v);
+      }
     }
 
     if (stateChanged ||
@@ -3269,7 +3424,7 @@ void setup() {
   Serial.begin(115200);
   delay(200);
   Serial.println();
-  Serial.println("[ESP32->ADAU1452] Loader step7 + diagnostyka");
+  Serial.println("[ESP32->ADAU1452] AG-4Mix V40 M2 | MONITOR / SUMA EQ20 / Gain1_14");
   Serial.printf("[AMP RESET] GPIO%d=HIGH -> MUTE od poczatku startu ESP32\n", (int)AMP_MUTE_PIN);
   Serial.printf("[BOOT] Power-up settle: %lu ms\n", (unsigned long)POWERUP_SETTLE_MS);
   delay(POWERUP_SETTLE_MS);
@@ -3323,6 +3478,7 @@ void loop() {
 
   // NOWE: obsluga komunikacji z DUE
   esp32DueLinkUpdate();
+  l1Poll();
 
   // AUTOTUNE: cykliczna obsluga modulu AutoTune
   autoTuneUpdate();

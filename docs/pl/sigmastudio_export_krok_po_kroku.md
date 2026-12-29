@@ -6,11 +6,11 @@
 
 W udostępnionym publicznie projekcie AG 4Mix celowo nie umieszczono **sześciu nagłówków `.h` wygenerowanych przez Analog Devices SigmaStudio** z uwagi na ograniczenia redystrybucji zapisane w oryginalnych eksportach. Są to dane programu DSP i adresy parametrów.
 
-**Bez tych plików program `ADAU1452_ESP32_39_poprawki_GUI_1.ino` nie skompiluje się.** Nie jest to błąd pobierania projektu.
+**Bez tych plików program `ADAU1452_ESP32_40_poprawki_02.ino` nie skompiluje się.** Nie jest to błąd pobierania projektu.
 
 Dołączono jednak **oryginalne projekty `.dspproj`**, z których użytkownik może lokalnie wygenerować pliki `.h`. **Nie trzeba pisać kodu C++ ani zmieniać jego nazw.**
 
-> **Ważne:** poprawne nazwy plików nie gwarantują jeszcze identycznej mapy parametrów DSP po ponownej kompilacji SigmaStudio. Eksporty muszą pochodzić z *dołączonych wersji* projektów. Nie zmieniaj schematów ani nazw bloków w SigmaStudio, jeżeli zamierzasz używać oryginalnego firmware v39. Przed wgraniem zweryfikuj kompilację i w razie błędów mapy parametrów nie wgrywaj programu do urządzenia.
+> **Ważne:** poprawne nazwy plików nie gwarantują jeszcze identycznej mapy parametrów DSP po ponownej kompilacji SigmaStudio. Eksporty muszą pochodzić z *dołączonych wersji* projektów. Nie zmieniaj schematów ani nazw bloków w SigmaStudio, jeżeli zamierzasz używać oryginalnego firmware V40 M2. Przed wgraniem zweryfikuj kompilację i w razie błędów mapy parametrów nie wgrywaj programu do urządzenia.
 
 ## Krok 1 — pobierz i zainstaluj programy
 
@@ -35,12 +35,12 @@ Potrzebujesz komputera z Windows oraz:
    - `ADAU1452_Tuning.dspproj`
 
 3. Na pulpicie utwórz folder `AG4Mix_Export`, a w nim dwa podfoldery `MIXER` i `TUNING`.
-4. Otwórz folder `AG-4Mix/firmware/ESP32_DSP_v39` i pozostaw go pod ręką. To tutaj później trafi sześć plików `.h`.
+4. Otwórz folder `AG-4Mix/firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02`.
 5. Do pracy w Arduino IDE skopiuj **całą zawartość** tego folderu do nowego folderu szkicu, np.:
 
-   `Dokumenty\Arduino\ADAU1452_ESP32_39_poprawki_GUI_1\`
+   `Dokumenty\Arduino\ADAU1452_ESP32_40_poprawki_02\`
 
-   Nazwa folderu szkicu powinna odpowiadać nazwie pliku `.ino`, czyli `ADAU1452_ESP32_39_poprawki_GUI_1.ino`.
+   Nazwa folderu szkicu powinna odpowiadać nazwie pliku `.ino`, czyli `ADAU1452_ESP32_40_poprawki_02.ino`.
 
 ## Krok 3 — wygeneruj trzy pliki dla MIXER
 
@@ -89,7 +89,7 @@ Powtórz procedurę z kroku 3, ale tym razem:
 1. Otwórz folder `Pulpit\AG4Mix_Export\MIXER`. Zaznacz **tylko trzy** pliki `.h` z tabeli MIXER, skopiuj je (`Ctrl+C`).
 2. Przejdź do folderu szkicu:
 
-   `Dokumenty\Arduino\ADAU1452_ESP32_39_poprawki_GUI_1\`
+   `Dokumenty\Arduino\ADAU1452_ESP32_40_poprawki_02\`
 
 3. Wklej pliki (`Ctrl+V`).
 4. Następnie skopiuj **trzy** pliki `.h` z folderu `Pulpit\AG4Mix_Export\TUNING` **do tego samego folderu szkicu**.
@@ -100,8 +100,8 @@ Powtórz procedurę z kroku 3, ale tym razem:
 Prawidłowy fragment katalogu szkicu:
 
 ```text
-ADAU1452_ESP32_39_poprawki_GUI_1/
-  ADAU1452_ESP32_39_poprawki_GUI_1.ino
+ADAU1452_ESP32_40_poprawki_02/
+  ADAU1452_ESP32_40_poprawki_02.ino
   ADAU1452_Mixer_Analog_Digital_Mic_02_XLR_IC_1.h
   ADAU1452_Mixer_Analog_Digital_Mic_02_XLR_IC_1_PARAM.h
   ADAU1452_Mixer_Analog_Digital_Mic_02_XLR_IC_1_REG.h
@@ -121,12 +121,12 @@ ADAU1452_ESP32_39_poprawki_GUI_1/
 3. Ten skrypt **niczego nie zmienia i nie wgrywa** — sprawdza jedynie nazwy i obecność plików.
 4. Jeżeli widzisz `BRAK`, wróć do kroku 5.
 
-> Test `6/6` oznacza **wyłącznie obecność sześciu plików**. Nie sprawdza poprawności ich zawartości ani zgodności map parametrów z kodem v39.
+> Test `6/6` oznacza **wyłącznie obecność sześciu plików**. Nie sprawdza poprawności ich zawartości ani zgodności map parametrów z kodem V40 M2.
 
 ## Krok 7 — sprawdź kompilację ESP32 #1
 
 1. Otwórz Arduino IDE.
-2. Wybierz **Plik → Otwórz** i wskaż plik `ADAU1452_ESP32_39_poprawki_GUI_1.ino` z przygotowanego folderu szkicu.
+2. Wybierz **Plik → Otwórz** i wskaż plik `ADAU1452_ESP32_40_poprawki_02.ino` z przygotowanego folderu szkicu.
 3. W **Narzędzia → Płytka** wybierz **ESP32 Dev Module** (pakiet **esp32 by Espressif Systems**, nie `Arduino ESP32 Boards`).
 4. W Menedżerze płytek sprawdź wersję **2.0.17**. Nie aktualizuj pakietu tylko dlatego, że istnieje nowsza wersja.
 5. Kliknij **Weryfikuj** (ikona ✓) — na tym etapie **nie klikaj „Wgraj”**.

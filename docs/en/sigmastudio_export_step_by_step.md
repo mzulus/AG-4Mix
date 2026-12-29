@@ -6,11 +6,11 @@
 
 The public AG 4Mix repository deliberately omits **six SigmaStudio-generated `.h` headers**, as the original exports contain redistribution restrictions. These files include the DSP program download data, register definitions and parameter addresses.
 
-**Without the six headers, `ADAU1452_ESP32_39_poprawki_GUI_1.ino` cannot be compiled.** The repository is not corrupted.
+**Without the six headers, `ADAU1452_ESP32_40_poprawki_02.ino` cannot be compiled.** The repository is not corrupted.
 
 The original **`.dspproj` project files are included**, allowing users to generate the headers locally. No C++ source editing or manual header renaming is required.
 
-> **Important:** correct filenames do not guarantee that the parameter map produced by a new SigmaStudio compilation matches the DSP addresses expected by firmware v39. Use the included project revisions, do not change DSP blocks or IC names, and verify the build before flashing hardware.
+> **Important:** correct filenames do not guarantee that the parameter map produced by a new SigmaStudio compilation matches the DSP addresses expected by firmware V40 M2. Use the included project revisions, do not change DSP blocks or IC names, and verify the build before flashing hardware.
 
 ## Step 1 — install the software
 
@@ -29,7 +29,7 @@ Use **classic SigmaStudio 4.7, not SigmaStudio+**. The project files were saved 
    - `ADAU1452_Mixer_Analog_Digital_Mic_02_XLR.dspproj`
    - `ADAU1452_Tuning.dspproj`
 3. On the Windows Desktop create `AG4Mix_Export` with two subfolders: `MIXER`, `TUNING`.
-4. Copy **all files** from `AG-4Mix/firmware/ESP32_DSP_v39/` into a working Arduino sketch folder named `Documents\Arduino\ADAU1452_ESP32_39_poprawki_GUI_1\`.
+4. Copy **all files** from `AG-4Mix/firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/` into a working Arduino sketch folder named `Documents\Arduino\ADAU1452_ESP32_40_poprawki_02\`.
 5. Keep the `.ino` and all associated `.cpp` and `.h` files together in this folder.
 
 ## Step 3 — export the MIXER headers
@@ -77,7 +77,7 @@ Use two separate temporary output folders to prevent accidental file mixing or o
 ## Step 5 — place six files in the ESP32 #1 sketch folder
 
 1. Copy the three `.h` files listed in Step 3 from the MIXER export folder.
-2. Paste them into `Documents\Arduino\ADAU1452_ESP32_39_poprawki_GUI_1\`.
+2. Paste them into `Documents\Arduino\ADAU1452_ESP32_40_poprawki_02\`.
 3. Copy the three `.h` files listed in Step 4 from TUNING into the **same** sketch folder.
 4. The `.ino`, `.cpp`, `SigmaStudioFW.h`, and all six new headers must be **in one folder**, not nested inside `MIXER` or `TUNING`.
 5. **Keep the project-supplied `SigmaStudioFW.h`. Do not overwrite it** with a generated copy.
@@ -86,8 +86,8 @@ Use two separate temporary output folders to prevent accidental file mixing or o
 Expected folder excerpt:
 
 ```text
-ADAU1452_ESP32_39_poprawki_GUI_1/
-  ADAU1452_ESP32_39_poprawki_GUI_1.ino
+ADAU1452_ESP32_40_poprawki_02/
+  ADAU1452_ESP32_40_poprawki_02.ino
   ADAU1452_Mixer_Analog_Digital_Mic_02_XLR_IC_1.h
   ADAU1452_Mixer_Analog_Digital_Mic_02_XLR_IC_1_PARAM.h
   ADAU1452_Mixer_Analog_Digital_Mic_02_XLR_IC_1_REG.h
@@ -111,7 +111,7 @@ ADAU1452_ESP32_39_poprawki_GUI_1/
 ## Step 7 — compile (do not upload yet)
 
 1. Open Arduino IDE.
-2. Open `ADAU1452_ESP32_39_poprawki_GUI_1.ino` from the prepared sketch folder.
+2. Open `ADAU1452_ESP32_40_poprawki_02.ino` from the prepared sketch folder.
 3. Select **ESP32 Dev Module** from **Tools → Board**, using **esp32 by Espressif Systems**, not **Arduino ESP32 Boards**.
 4. Use board package **2.0.17** as the first tested-environment baseline; do not casually upgrade.
 5. Click **Verify** (checkmark), not **Upload**.

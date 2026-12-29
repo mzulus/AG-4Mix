@@ -1,4 +1,8 @@
-# ESP32 #1 — sterownik ADAU1452 (firmware v39)
+# ESP32 #1 — sterownik ADAU1452 (V40 M2)
+
+[Otwórz folder szkicu](ADAU1452_ESP32_40_poprawki_02/) · [Plik główny](ADAU1452_ESP32_40_poprawki_02/ADAU1452_ESP32_40_poprawki_02.ino) · [Opis zmian i komend](../../docs/pl/firmware.md)
+
+Skopiuj cały folder `ADAU1452_ESP32_40_poprawki_02` do katalogu szkiców Arduino. Nazwy folderu i pliku `.ino` są już zgodne.
 
 **UWAGA: w publicznym repozytorium brakuje sześciu wygenerowanych nagłówków SigmaStudio `.h`.** Bez nich szkic nie skompiluje się.
 

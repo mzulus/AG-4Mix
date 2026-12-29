@@ -1,6 +1,8 @@
 # AG 4Mix — wydanie publiczne do publikacji na GitHub
 
-**Data przeglądu:** 18 grudnia 2026 r.
+**Aktualizacja sterownika ESP32 #1 · 29 grudnia 2026 r.** [V40 M2](firmware/ESP32_DSP_v40/ADAU1452_ESP32_40_poprawki_02/) skompilowano dla ESP32 Dev Module w Arduino-ESP32 2.0.17 z sześcioma lokalnymi eksportami SigmaStudio. Autor potwierdził na prototypie wyrównanie poziomów po przełączeniu płaskiego EQ20 na SUMIE. Programy Arduino DUE i odbiornika Bluetooth pozostały bez zmian.
+
+**Przegląd całego pakietu z 18 grudnia 2026 r.**
 
 ## Potwierdzone
 - Oba projekty SigmaStudio `.dspproj` są obecne.
